@@ -1,0 +1,11 @@
+# Copyright (c) 2026 BayLibre SAS
+# SPDX-License-Identifier: Apache-2.0
+
+config MBOX_AMLOGIC
+	bool "Amlogic Meson mailbox driver"
+	default y
+	depends on DT_HAS_AMLOGIC_MESON_MBOX_ENABLED
+	depends on MBOX
+	help
+	  Driver for the Amlogic Meson SET/STAT/CLR mailbox between the application processors and
+	  the system control processor.
