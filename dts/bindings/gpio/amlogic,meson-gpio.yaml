@@ -1,0 +1,36 @@
+# Copyright (c) 2026 BayLibre SAS
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  Amlogic Meson GPIO bank. Each pin has a bit in the output-disable (en_n), output (out) and
+  input (in) registers, starting at amlogic,bit-offset, and a 4-bit function select in the pin
+  mux registers, 8 pins per register, starting at slot amlogic,mux-slot of mux.
+
+compatible: "amlogic,meson-gpio"
+
+include: [gpio-controller.yaml, base.yaml]
+
+properties:
+  reg:
+    required: true
+
+  reg-names:
+    required: true
+    description: Must hold "en_n", "out", "in" and "mux".
+
+  amlogic,bit-offset:
+    type: int
+    default: 0
+    description: Bit of the bank's first pin in the en_n, out and in registers.
+
+  amlogic,mux-slot:
+    type: int
+    default: 0
+    description: Mux slot (4 bits each) of the bank's first pin, counted from the mux register.
+
+  "#gpio-cells":
+    const: 2
+
+gpio-cells:
+  - pin
+  - flags

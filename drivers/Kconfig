@@ -3,3 +3,4 @@
 
 rsource "serial/Kconfig"
 rsource "mbox/Kconfig"
+rsource "gpio/Kconfig"

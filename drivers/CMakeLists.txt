@@ -3,3 +3,4 @@
 
 add_subdirectory_ifdef(CONFIG_SERIAL serial)
 add_subdirectory_ifdef(CONFIG_MBOX mbox)
+add_subdirectory_ifdef(CONFIG_GPIO gpio)
