@@ -1,0 +1,14 @@
+# Copyright (c) 2026 BayLibre SAS
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  Amlogic Meson UART (GX and later). The baud rate is the one the boot stages left: the driver
+  does not reprogram the divider.
+
+compatible: "amlogic,meson-gx-uart"
+
+include: uart-controller.yaml
+
+properties:
+  reg:
+    required: true

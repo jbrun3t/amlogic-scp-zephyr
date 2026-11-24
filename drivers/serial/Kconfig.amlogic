@@ -1,0 +1,11 @@
+# Copyright (c) 2026 BayLibre SAS
+# SPDX-License-Identifier: Apache-2.0
+
+config UART_AMLOGIC
+	bool "Amlogic Meson UART driver"
+	default y
+	depends on DT_HAS_AMLOGIC_MESON_GX_UART_ENABLED
+	depends on SERIAL
+	select SERIAL_HAS_DRIVER
+	help
+	  Polled driver for the Amlogic Meson UART.
