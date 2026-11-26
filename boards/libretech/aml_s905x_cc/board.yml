@@ -1,0 +1,6 @@
+board:
+  name: aml_s905x_cc
+  full_name: Libre Computer AML-S905X-CC
+  vendor: libretech
+  socs:
+    - name: gxl
