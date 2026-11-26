@@ -8,3 +8,9 @@ family:
               - name: m3
           - name: sm1
             cpuclusters:
+              - name: m3
+      - name: gx
+        socs:
+          - name: gxl
+            cpuclusters:
+              - name: m3

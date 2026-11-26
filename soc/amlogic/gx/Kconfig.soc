@@ -1,0 +1,30 @@
+# Copyright (c) 2026 BayLibre SAS
+# SPDX-License-Identifier: Apache-2.0
+
+config SOC_SERIES_GX
+	bool
+	select SOC_FAMILY_AMLOGIC
+	help
+	  Amlogic GX SoCs (GXBB, GXL, GXM)
+
+config SOC_GX_M3
+	bool
+	help
+	  System control processor (Cortex-M3, always-on domain) of an Amlogic GX SoC
+
+config SOC_GXL
+	bool
+	select SOC_SERIES_GX
+	help
+	  Amlogic GXL (S905X, S905D, S805X)
+
+config SOC_GXL_M3
+	bool
+	select SOC_GXL
+	select SOC_GX_M3
+
+config SOC_SERIES
+	default "gx" if SOC_SERIES_GX
+
+config SOC
+	default "gxl" if SOC_GXL
