@@ -1,0 +1,12 @@
+# Copyright (c) 2026 BayLibre SAS
+# SPDX-License-Identifier: Apache-2.0
+
+description: eFuse of the Amlogic GXL (512 bytes), as the system control processor reads it.
+
+compatible: "amlogic,gxl-efuse"
+
+include: base.yaml
+
+properties:
+  reg:
+    required: true

@@ -1,0 +1,25 @@
+# Copyright (c) 2026 BayLibre SAS
+# SPDX-License-Identifier: Apache-2.0
+
+config OTP_AMLOGIC_G12A
+	bool "Amlogic G12A eFuse driver"
+	default y
+	depends on DT_HAS_AMLOGIC_G12A_EFUSE_ENABLED
+	depends on OTP
+	select OTP_AMLOGIC
+	help
+	  eFuse of the Amlogic G12A, G12B and SM1, read from the system control processor.
+
+config OTP_AMLOGIC_GXL
+	bool "Amlogic GXL eFuse driver"
+	default y
+	depends on DT_HAS_AMLOGIC_GXL_EFUSE_ENABLED
+	depends on OTP
+	select OTP_AMLOGIC
+	help
+	  eFuse of the Amlogic GXL, read from the system control processor.
+
+config OTP_AMLOGIC
+	bool
+	help
+	  eFuse read code shared by the Amlogic eFuse drivers.

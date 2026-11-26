@@ -1,0 +1,13 @@
+# Copyright (c) 2026 BayLibre SAS
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  eFuse of the Amlogic G12A, G12B and SM1 (512 bytes), as the system control processor reads it.
+
+compatible: "amlogic,g12a-efuse"
+
+include: base.yaml
+
+properties:
+  reg:
+    required: true
