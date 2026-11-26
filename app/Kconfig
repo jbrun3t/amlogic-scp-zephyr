@@ -1,0 +1,11 @@
+# Copyright (c) 2026 BayLibre SAS
+# SPDX-License-Identifier: Apache-2.0
+
+config APP_SCPI_NS
+	bool "Legacy SCPI for Linux"
+	default y
+	depends on DT_HAS_AMLOGIC_SCP_DVFS_ENABLED
+	help
+	  Serve the legacy SCPI requests of Linux, for the CPU DVFS of the amlogic,scp-dvfs node.
+
+source "Kconfig.zephyr"

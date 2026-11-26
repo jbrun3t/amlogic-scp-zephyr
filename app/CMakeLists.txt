@@ -13,3 +13,4 @@ target_sources(app PRIVATE
 	src/suspend.c
 	src/wake.c
 )
+target_sources_ifdef(CONFIG_APP_SCPI_NS app PRIVATE src/scpi_ns.c)
