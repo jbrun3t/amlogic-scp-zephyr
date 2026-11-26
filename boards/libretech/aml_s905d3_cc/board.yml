@@ -1,0 +1,6 @@
+board:
+  name: aml_s905d3_cc
+  full_name: Libre Computer AML-S905D3-CC
+  vendor: libretech
+  socs:
+    - name: sm1

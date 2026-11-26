@@ -1,0 +1,5 @@
+# Copyright (c) 2026 BayLibre SAS
+# SPDX-License-Identifier: Apache-2.0
+
+config BOARD_AML_S905D3_CC
+	select SOC_SM1_M3 if BOARD_AML_S905D3_CC_SM1_M3
