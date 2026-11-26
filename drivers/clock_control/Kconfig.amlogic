@@ -1,0 +1,27 @@
+# Copyright (c) 2026 BayLibre SAS
+# SPDX-License-Identifier: Apache-2.0
+
+config CLOCK_CONTROL_AMLOGIC_GXL
+	bool "Amlogic GXL clock controller"
+	default y
+	depends on DT_HAS_AMLOGIC_GXL_CLKC_ENABLED
+	depends on CLOCK_CONTROL
+	select CLOCK_CONTROL_AMLOGIC
+	help
+	  Clocks of the Amlogic GXL as the system control processor drives them: the A53 clock
+	  rate, for DVFS, and the PLLs stopped in system suspend.
+
+config CLOCK_CONTROL_AMLOGIC_G12A
+	bool "Amlogic G12A clock controller"
+	default y
+	depends on DT_HAS_AMLOGIC_G12A_CLKC_ENABLED
+	depends on CLOCK_CONTROL
+	select CLOCK_CONTROL_AMLOGIC
+	help
+	  PLLs of the Amlogic G12A, G12B and SM1 as the system control processor drives them:
+	  stopped and restarted in system suspend.
+
+config CLOCK_CONTROL_AMLOGIC
+	bool
+	help
+	  PLL code shared by the Amlogic clock controllers.
