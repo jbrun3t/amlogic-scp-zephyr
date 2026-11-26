@@ -1,0 +1,6 @@
+board:
+  name: aml_a311d_cc
+  full_name: Libre Computer AML-A311D-CC
+  vendor: libretech
+  socs:
+    - name: g12b
