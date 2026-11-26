@@ -1,0 +1,51 @@
+/*
+ * Copyright (c) 2026 BayLibre SAS
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Services of the SCP firmware, independent of the protocol that requests them.
+ */
+#ifndef SCP_H_
+#define SCP_H_
+
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <zephyr/devicetree.h>
+#include <zephyr/toolchain.h>
+
+#include <aml_power.h>
+#include <aml_soc.h>
+#include <soc.h>
+
+/* The board's amlogic,scp-standby node */
+#define STANDBY_NODE DT_COMPAT_GET_ANY_STATUS_OKAY(amlogic_scp_standby)
+/* The amlogic,scp-secure-scpi node, and the eFuse it names */
+#define SECURE_SCPI_NODE DT_COMPAT_GET_ANY_STATUS_OKAY(amlogic_scp_secure_scpi)
+#define SCP_EFUSE DEVICE_DT_GET(DT_PHANDLE(SECURE_SCPI_NODE, amlogic_efuse))
+
+/* Wait for a console key, board wake input or virtual RTC alarm. */
+const char *scp_wait_wake(void);
+/* Virtual RTC alarm, in seconds from now, as Linux's rtc-meson-vrtc writes it; 0 for none. */
+uint32_t scp_wake_alarm(void);
+/* Forget the alarm: it survives the watchdog reset. */
+void scp_wake_alarm_clear(void);
+/*
+ * Power the last AP core and every cluster down, the DRAM in self-refresh, until a wake source
+ * fires, then back up to resume.
+ */
+void scp_sys_suspend(unsigned int cluster, unsigned int cpu);
+
+/* Stand by with the AP cores and board supplies off until a wake source fires, then reboot. */
+FUNC_NORETURN void scp_sys_off(void);
+
+/* Switch a cluster's supply (cpu-supplies, by cluster), if the board has one. */
+void scp_board_cpu_supply(unsigned int cluster, bool on);
+/* Switch the board supplies of the amlogic,scp-standby node off, then VDDEE to standby level. */
+void scp_board_standby_enter(void);
+/* Undo scp_board_standby_enter(): VDDEE to its initial voltage, then the supplies on in order. */
+void scp_board_standby_leave(void);
+
+/* Start serving protocol requests. */
+int scpi_legacy_init(void);
+
+#endif /* SCP_H_ */

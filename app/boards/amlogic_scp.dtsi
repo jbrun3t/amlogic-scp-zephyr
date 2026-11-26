@@ -1,0 +1,15 @@
+/*
+ * Copyright (c) 2026 BayLibre SAS
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Secure SCPI, the same on every board: TF-A rings mailbox channel 3, the SCP answers on channel 0.
+ */
+
+/ {
+	scp-secure-scpi {
+		compatible = "amlogic,scp-secure-scpi";
+		mboxes = <&mbox 3>, <&mbox 0>;
+		mbox-names = "rx", "tx";
+		amlogic,efuse = <&efuse>;
+	};
+};

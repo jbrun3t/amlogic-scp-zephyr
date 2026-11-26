@@ -1,0 +1,17 @@
+sample:
+  name: Amlogic SCP firmware
+  description: System control processor firmware serving BL31's power requests
+common:
+  platform_allow:
+    - aml_a311d_cc/g12b/m3
+    - aml_s905d3_cc/sm1/m3
+    - khadas_vim3/g12b/m3
+    - khadas_vim3l/sm1/m3
+  integration_platforms:
+    - aml_a311d_cc/g12b/m3
+    - aml_s905d3_cc/sm1/m3
+    - khadas_vim3/g12b/m3
+    - khadas_vim3l/sm1/m3
+tests:
+  sample.boards.amlogic.scp:
+    build_only: true

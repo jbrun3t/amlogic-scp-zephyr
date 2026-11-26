@@ -1,0 +1,59 @@
+# Copyright (c) 2026 BayLibre SAS
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  Board supplies the SCP firmware switches off in power-off standby, once the application
+  processors are off, and back on before it resets the SoC. They go off in the reverse order of
+  supplies and come back on in that order. The application processor cluster supplies,
+  cpu-supplies, also go off in system suspend: last off, first on.
+
+compatible: "amlogic,scp-standby"
+
+properties:
+  supplies:
+    type: phandles
+    description: Regulators of the board supplies.
+
+  cpu-supplies:
+    type: phandles
+    description: Regulators of the application processor clusters, one per cluster in cluster order.
+
+  cpu-clocks:
+    type: phandle-array
+    specifier-space: clock
+    description: |
+      PLLs of the application processor clusters, stopped in system suspend once the clusters are
+      off, restarted in reverse order before they power up.
+
+  cpu-park-clocks:
+    type: phandle-array
+    specifier-space: clock
+    description: |
+      Clocks of the application processors that leave their PLL for a source no PLL stop touches:
+      turned off in system suspend before cpu-clocks and bus-clocks stop, and back on last, once
+      the resuming core runs. A core then never restarts on a PLL that has just restarted.
+
+  bus-clocks:
+    type: phandle-array
+    specifier-space: clock
+    description: |
+      PLL of clk81, stopped last in system suspend, the DRAM in self-refresh, and restarted first:
+      the SCP and the buses run from the crystal meanwhile.
+
+  wakeup-gpios:
+    type: phandle-array
+    description: |
+      Wake-up inputs, polled in standby and suspend: the system wakes when one becomes
+      active. They are read as they are, not reconfigured: a pin may serve another function,
+      such as an eMMC data line. Their pull-up must stay powered with the supplies off.
+
+  vddee-supply:
+    type: phandle
+    description: |
+      Regulator of VDDEE, the SoC core supply, set to vddee-standby-microvolt in power-off
+      standby once the supplies are off, and back to its regulator-init-microvolt before they
+      come back on.
+
+  vddee-standby-microvolt:
+    type: int
+    description: VDDEE voltage in power-off standby.

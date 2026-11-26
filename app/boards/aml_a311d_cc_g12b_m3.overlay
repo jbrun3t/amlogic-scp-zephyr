@@ -1,0 +1,24 @@
+/*
+ * Copyright (c) 2026 BayLibre SAS
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * AML-A311D-CC (schematic AML-A311D-CC-V02): VDDCPU_B supplies the A53 cluster, VDDCPU_A the A73
+ * cluster. VDDEE goes to 770 mV in standby, Amlogic's sleep level. The only key, UBOOT (SW1), sets
+ * a boot strap that software cannot read back: no wake-up input.
+ */
+#include "amlogic_scp.dtsi"
+#include <zephyr/dt-bindings/clock/amlogic-g12a-clkc.h>
+
+/ {
+	scp_standby: scp-standby {
+		compatible = "amlogic,scp-standby";
+		cpu-clocks = <&clkc AMLOGIC_G12A_CLKID_SYS_PLL>,
+			     <&clkc AMLOGIC_G12A_CLKID_SYS1_PLL>,
+			     <&clkc AMLOGIC_G12A_CLKID_GP0_PLL>;
+		bus-clocks = <&clkc AMLOGIC_G12A_CLKID_FIXED_PLL>;
+		cpu-supplies = <&vddcpu_b &vddcpu_a>;
+		supplies = <&vcc_5v>;
+		vddee-supply = <&vddee>;
+		vddee-standby-microvolt = <770000>;
+	};
+};

@@ -1,0 +1,26 @@
+/*
+ * Copyright (c) 2026 BayLibre SAS
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Khadas VIM3L (PCB V13, the VIM3 board with an S905D3): VDDCPU_B, enabled by TEST_N, supplies
+ * the A55 cluster; the VDDCPU_A regulator is not fitted. The 5 V rail and the POWER key
+ * (PWR_KEY_DET on GPIOAO_7, pulled low) are as on the VIM3.
+ */
+#include "amlogic_scp.dtsi"
+#include <zephyr/dt-bindings/clock/amlogic-g12a-clkc.h>
+#include <zephyr/dt-bindings/gpio/gpio.h>
+
+/ {
+	scp_standby: scp-standby {
+		compatible = "amlogic,scp-standby";
+		cpu-clocks = <&clkc AMLOGIC_G12A_CLKID_SYS_PLL>,
+			     <&clkc AMLOGIC_G12A_CLKID_GP1_PLL>,
+			     <&clkc AMLOGIC_G12A_CLKID_GP0_PLL>;
+		bus-clocks = <&clkc AMLOGIC_G12A_CLKID_FIXED_PLL>;
+		cpu-supplies = <&vddcpu_b>;
+		supplies = <&vcc_5v>;
+		wakeup-gpios = <&gpio_ao 7 GPIO_ACTIVE_LOW>;
+		vddee-supply = <&vddee>;
+		vddee-standby-microvolt = <770000>;
+	};
+};

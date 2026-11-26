@@ -1,0 +1,25 @@
+# Copyright (c) 2026 BayLibre SAS
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  Amlogic's secure SCPI, the dialect TF-A's BL31 speaks to the SCP firmware: requests come in on
+  the "rx" mailbox channel, answers go out on "tx".
+
+compatible: "amlogic,scp-secure-scpi"
+
+include:
+  - name: base.yaml
+    property-allowlist: [mboxes, mbox-names]
+
+properties:
+  mboxes:
+    required: true
+
+  mbox-names:
+    required: true
+    description: Must hold "rx" and "tx".
+
+  amlogic,efuse:
+    type: phandle
+    required: true
+    description: eFuse the SCP reads for BL31 and for the SoC data it publishes.

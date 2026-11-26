@@ -1,0 +1,28 @@
+/*
+ * Copyright (c) 2026 BayLibre SAS
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Khadas VIM3: VDDCPU_B supplies the A53 cluster. VDDCPU_A, the A73 cluster supply, has no enable:
+ * GPIOAO_4, its enable on the AML-A311D-CC, drives the white LED. Khadas's BL301 switches VDDCPU_B
+ * and the 5 V rail as Amlogic's reference does. VDDEE goes to 770 mV in standby, the sleep level of
+ * Khadas's BL301. The POWER key pulls GPIOAO_7 low; Khadas's BL301 wakes on it, read without pull
+ * setup.
+ */
+#include "amlogic_scp.dtsi"
+#include <zephyr/dt-bindings/clock/amlogic-g12a-clkc.h>
+#include <zephyr/dt-bindings/gpio/gpio.h>
+
+/ {
+	scp_standby: scp-standby {
+		compatible = "amlogic,scp-standby";
+		cpu-clocks = <&clkc AMLOGIC_G12A_CLKID_SYS_PLL>,
+			     <&clkc AMLOGIC_G12A_CLKID_SYS1_PLL>,
+			     <&clkc AMLOGIC_G12A_CLKID_GP0_PLL>;
+		bus-clocks = <&clkc AMLOGIC_G12A_CLKID_FIXED_PLL>;
+		cpu-supplies = <&vddcpu_b>;
+		supplies = <&vcc_5v>;
+		wakeup-gpios = <&gpio_ao 7 GPIO_ACTIVE_LOW>;
+		vddee-supply = <&vddee>;
+		vddee-standby-microvolt = <770000>;
+	};
+};
