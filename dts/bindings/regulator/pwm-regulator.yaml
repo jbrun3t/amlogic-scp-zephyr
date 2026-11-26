@@ -1,0 +1,43 @@
+# Copyright (c) 2026 BayLibre SAS
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  Regulator whose output voltage follows the duty cycle of a PWM linearly: the
+  continuous mode of the Linux binding, the duty cycle in percent. The rail is
+  always on; its voltage cannot be read back, so regulator-init-microvolt gives
+  the one set at init.
+
+include:
+  - name: base.yaml
+  - name: regulator.yaml
+    property-allowlist:
+      - regulator-name
+      - regulator-init-microvolt
+      - regulator-min-microvolt
+      - regulator-max-microvolt
+      - regulator-ramp-delay
+
+compatible: "pwm-regulator"
+
+properties:
+  pwms:
+    type: phandle-array
+    required: true
+    description: PWM driving the regulator, with its period.
+
+  pwm-dutycycle-range:
+    type: array
+    default: [0, 100]
+    description: |
+      Duty cycles at regulator-min-microvolt and at regulator-max-microvolt, in
+      percent. <100 0> for a regulator whose voltage falls as the duty cycle
+      rises.
+
+  regulator-min-microvolt:
+    required: true
+
+  regulator-max-microvolt:
+    required: true
+
+  regulator-init-microvolt:
+    required: true

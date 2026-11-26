@@ -1,0 +1,21 @@
+# Copyright (c) 2026 BayLibre SAS
+# SPDX-License-Identifier: Apache-2.0
+
+config REGULATOR_PWM
+	bool "PWM-controlled regulators"
+	default y
+	depends on DT_HAS_PWM_REGULATOR_ENABLED
+	depends on REGULATOR
+	select PWM
+	help
+	  Enable the driver for regulators whose voltage follows a PWM duty cycle.
+
+if REGULATOR_PWM
+
+config REGULATOR_PWM_INIT_PRIORITY
+	int "Init priority"
+	default 75
+	help
+	  Device driver initialization priority
+
+endif # REGULATOR_PWM
