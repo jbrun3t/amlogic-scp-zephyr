@@ -1,0 +1,146 @@
+/*
+ * Copyright (c) 2026 BayLibre SAS
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * System control processor of the Amlogic G12B and SM1: a Cortex-M3 in the always-on domain,
+ * running from its private 64 KiB SRAM. It sees the AP peripherals at their AP addresses.
+ */
+
+#include <mem.h>
+#include <freq.h>
+#include <arm/armv7-m.dtsi>
+
+/ {
+	cpus {
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		cpu0: cpu@0 {
+			device_type = "cpu";
+			compatible = "arm,cortex-m3";
+			reg = <0>;
+			/* measured against the 1 MHz ISA timer E */
+			clock-frequency = <166666667>;
+		};
+	};
+
+	sram0: memory@10000000 {
+		compatible = "mmio-sram";
+		reg = <0x10000000 DT_SIZE_K(64)>;
+	};
+
+	soc {
+		clkc: clock-controller@ff63c000 {
+			compatible = "amlogic,g12a-clkc";
+			reg = <0xff63c000 0x400>;
+			#clock-cells = <1>;
+		};
+
+		/*
+		 * HIU mailbox: the AP rings channels 3 (secure), 4 and 5 (non-secure low/high
+		 * priority); the SCP answers on channels 0, 1 and 2.
+		 */
+		mbox: mailbox@ff63c404 {
+			compatible = "amlogic,meson-mbox";
+			reg = <0xff63c404 0x60>;
+			interrupts = <71 0>, <72 0>, <73 0>;
+			amlogic,rx-channels = <3 4 5>;
+			amlogic,tx-channels = [00 01 02];
+			#mbox-cells = <1>;
+			status = "disabled";
+		};
+
+		/*
+		 * GPIO banks (Linux pinctrl-meson-g12a.c, shared by G12B and SM1). The AO, E and
+		 * TEST_N banks share the AO registers; their unit addresses differ by the register
+		 * listed first.
+		 */
+		gpio_ao: gpio@ff800024 {
+			compatible = "amlogic,meson-gpio";
+			reg = <0xff800024 4>, <0xff800034 4>, <0xff800028 4>, <0xff800014 8>;
+			reg-names = "en_n", "out", "in", "mux";
+			gpio-controller;
+			#gpio-cells = <2>;
+			ngpios = <12>;
+			status = "disabled";
+		};
+
+		gpio_e: gpio@ff800018 {
+			compatible = "amlogic,meson-gpio";
+			reg = <0xff800018 4>, <0xff800024 4>, <0xff800034 4>, <0xff800028 4>;
+			reg-names = "mux", "en_n", "out", "in";
+			gpio-controller;
+			#gpio-cells = <2>;
+			ngpios = <3>;
+			amlogic,bit-offset = <16>;
+			amlogic,mux-slot = <4>;
+			status = "disabled";
+		};
+
+		gpio_test_n: gpio@ff800034 {
+			compatible = "amlogic,meson-gpio";
+			reg = <0xff800034 4>, <0xff800024 4>, <0xff800028 4>, <0xff800018 4>;
+			reg-names = "out", "en_n", "in", "mux";
+			gpio-controller;
+			#gpio-cells = <2>;
+			ngpios = <1>;
+			amlogic,bit-offset = <31>;
+			amlogic,mux-slot = <7>;
+			status = "disabled";
+		};
+
+		gpio_boot: gpio@ff634440 {
+			compatible = "amlogic,meson-gpio";
+			reg = <0xff634440 4>, <0xff634444 4>, <0xff634448 4>, <0xff6346c0 8>;
+			reg-names = "en_n", "out", "in", "mux";
+			gpio-controller;
+			#gpio-cells = <2>;
+			ngpios = <16>;
+			status = "disabled";
+		};
+
+		gpio_x: gpio@ff634458 {
+			compatible = "amlogic,meson-gpio";
+			reg = <0xff634458 4>, <0xff63445c 4>, <0xff634460 4>, <0xff6346cc 12>;
+			reg-names = "en_n", "out", "in", "mux";
+			gpio-controller;
+			#gpio-cells = <2>;
+			ngpios = <20>;
+			status = "disabled";
+		};
+
+		gpio_h: gpio@ff634464 {
+			compatible = "amlogic,meson-gpio";
+			reg = <0xff634464 4>, <0xff634468 4>, <0xff63446c 4>, <0xff6346ec 8>;
+			reg-names = "en_n", "out", "in", "mux";
+			gpio-controller;
+			#gpio-cells = <2>;
+			ngpios = <9>;
+			status = "disabled";
+		};
+
+		efuse: efuse@ff630000 {
+			compatible = "amlogic,g12a-efuse";
+			reg = <0xff630000 0x30>;
+		};
+
+		/* AO PWM_A and PWM_B: the GX PWM block, the crystal on clock select 0 */
+		pwm_ao_ab: pwm@ff807000 {
+			compatible = "amlogic,meson-gxbb-pwm";
+			reg = <0xff807000 0xc>;
+			#pwm-cells = <3>;
+			status = "disabled";
+		};
+
+		uart_ao: serial@ff803000 {
+			compatible = "amlogic,meson-gx-uart";
+			reg = <0xff803000 0x18>;
+			interrupts = <1 0>;
+			status = "disabled";
+		};
+	};
+};
+
+&nvic {
+	arm,num-irq-priority-bits = <3>;
+};

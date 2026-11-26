@@ -1,0 +1,42 @@
+# Copyright (c) 2026 BayLibre SAS
+# SPDX-License-Identifier: Apache-2.0
+
+config SOC_SERIES_G12
+	bool
+	select SOC_FAMILY_AMLOGIC
+	help
+	  Amlogic G12 SoCs (G12A, G12B, SM1)
+
+config SOC_G12_M3
+	bool
+	help
+	  System control processor (Cortex-M3, always-on domain) of an Amlogic G12 SoC
+
+config SOC_G12B
+	bool
+	select SOC_SERIES_G12
+	help
+	  Amlogic G12B (A311D, S922X)
+
+config SOC_G12B_M3
+	bool
+	select SOC_G12B
+	select SOC_G12_M3
+
+config SOC_SM1
+	bool
+	select SOC_SERIES_G12
+	help
+	  Amlogic SM1 (S905X3, S905D3)
+
+config SOC_SM1_M3
+	bool
+	select SOC_SM1
+	select SOC_G12_M3
+
+config SOC_SERIES
+	default "g12" if SOC_SERIES_G12
+
+config SOC
+	default "g12b" if SOC_G12B
+	default "sm1" if SOC_SM1

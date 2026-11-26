@@ -1,0 +1,10 @@
+family:
+  - name: amlogic
+    series:
+      - name: g12
+        socs:
+          - name: g12b
+            cpuclusters:
+              - name: m3
+          - name: sm1
+            cpuclusters:
