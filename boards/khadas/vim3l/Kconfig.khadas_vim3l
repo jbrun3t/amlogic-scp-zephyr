@@ -1,0 +1,5 @@
+# Copyright (c) 2026 BayLibre SAS
+# SPDX-License-Identifier: Apache-2.0
+
+config BOARD_KHADAS_VIM3L
+	select SOC_SM1_M3 if BOARD_KHADAS_VIM3L_SM1_M3

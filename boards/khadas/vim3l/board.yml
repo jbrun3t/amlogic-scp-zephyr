@@ -1,0 +1,6 @@
+board:
+  name: khadas_vim3l
+  full_name: Khadas VIM3L
+  vendor: khadas
+  socs:
+    - name: sm1
