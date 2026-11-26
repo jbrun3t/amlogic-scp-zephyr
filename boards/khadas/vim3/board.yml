@@ -1,0 +1,6 @@
+board:
+  name: khadas_vim3
+  full_name: Khadas VIM3
+  vendor: khadas
+  socs:
+    - name: g12b
