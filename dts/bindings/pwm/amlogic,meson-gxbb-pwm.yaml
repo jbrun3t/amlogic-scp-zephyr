@@ -1,0 +1,23 @@
+# Copyright (c) 2026 BayLibre SAS
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  Amlogic GX PWM block, two channels clocked from the crystal. The high and low
+  times are programmed as the cycle counts of the period and pulse; whether the
+  block outputs n or n + 1 clocks for a count of n is not documented.
+
+compatible: "amlogic,meson-gxbb-pwm"
+
+include: [pwm-controller.yaml, base.yaml]
+
+properties:
+  reg:
+    required: true
+
+  "#pwm-cells":
+    const: 3
+
+pwm-cells:
+  - channel
+  - period
+  - flags
