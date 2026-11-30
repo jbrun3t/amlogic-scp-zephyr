@@ -1,0 +1,12 @@
+identifier: aml_s805x_ac/gxl/m3
+name: Libre Computer AML-S805X-AC (SCP)
+type: mcu
+arch: arm
+ram: 56
+toolchain:
+  - zephyr
+  - gnuarmemb
+  - cross-compile
+supported:
+  - uart
+vendor: libretech

@@ -8,6 +8,7 @@ of TF-A's BL31 and, on GXL, the CPU DVFS of Linux.
 | Board | SoC | Zephyr board |
 |---|---|---|
 | Libre Computer AML-S905X-CC | GXL (S905X) | `aml_s905x_cc/gxl/m3` |
+| Libre Computer AML-S805X-AC | GXL (S805X) | `aml_s805x_ac/gxl/m3` |
 | Libre Computer AML-S905D3-CC | SM1 (S905D3) | `aml_s905d3_cc/sm1/m3` |
 | Khadas VIM3L | SM1 (S905D3) | `khadas_vim3l/sm1/m3` |
 | Libre Computer AML-A311D-CC | G12B (A311D) | `aml_a311d_cc/g12b/m3` |

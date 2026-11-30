@@ -1,0 +1,6 @@
+board:
+  name: aml_s805x_ac
+  full_name: Libre Computer AML-S805X-AC
+  vendor: libretech
+  socs:
+    - name: gxl
