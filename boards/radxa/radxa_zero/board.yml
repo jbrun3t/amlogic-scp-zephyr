@@ -1,0 +1,6 @@
+board:
+  name: radxa_zero
+  full_name: Radxa Zero
+  vendor: radxa
+  socs:
+    - name: g12a

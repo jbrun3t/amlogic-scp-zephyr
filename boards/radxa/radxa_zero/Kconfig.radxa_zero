@@ -1,0 +1,5 @@
+# Copyright (c) 2026 BayLibre SAS
+# SPDX-License-Identifier: Apache-2.0
+
+config BOARD_RADXA_ZERO
+	select SOC_G12A_M3 if BOARD_RADXA_ZERO_G12A_M3

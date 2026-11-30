@@ -1,0 +1,73 @@
+/*
+ * Copyright (c) 2026 BayLibre SAS
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/dts-v1/;
+
+#include <amlogic/g12_m3.dtsi>
+#include <zephyr/dt-bindings/gpio/gpio.h>
+#include <zephyr/dt-bindings/pwm/pwm.h>
+
+/ {
+	model = "Radxa Zero system control processor";
+	compatible = "radxa,zero", "amlogic,g12a";
+
+	chosen {
+		zephyr,sram = &sram0;
+		zephyr,console = &uart_ao;
+	};
+};
+
+/* shared with the AP console */
+&uart_ao {
+	status = "okay";
+	current-speed = <115200>;
+};
+
+&mbox {
+	status = "okay";
+};
+
+&gpio_test_n {
+	status = "okay";
+};
+
+/*
+ * Every rail comes from the USB-C input (AO_5V) through always-enabled regulators but VDDCPU,
+ * the cluster supply, which TEST_N enables (schematics v1.4 p.3, v1.51 p.5-6). 10 ms to settle,
+ * as on the other boards: Radxa's BL301 waits 10.1 ms after raising TEST_N.
+ */
+/ {
+	regulators {
+		vddcpu: regulator-vddcpu {
+			compatible = "regulator-fixed";
+			regulator-name = "VDDCPU";
+			enable-gpios = <&gpio_test_n 0 GPIO_ACTIVE_HIGH>;
+			regulator-boot-on;
+			off-on-delay-us = <10000>;
+		};
+	};
+};
+
+/*
+ * VDDEE, the SoC core supply: AO PWM B on GPIOE_0, which the SPL muxes, over 28 crystal cycles.
+ * The range is the schematic's for VDD_EE, 0.68 V with the output high to 0.96 V low, 10 mV per
+ * cycle high; within 2 mV of the 28-cycle table of Radxa's BL301, whose duties it gives for
+ * 800 mV (16 cycles high, its running level) and 770 mV (19).
+ */
+/ {
+	vddee: regulator-vddee {
+		compatible = "pwm-regulator";
+		regulator-name = "VDDEE";
+		pwms = <&pwm_ao_ab 1 PWM_NSEC(1167) PWM_POLARITY_NORMAL>;
+		pwm-dutycycle-range = <100 0>;
+		regulator-min-microvolt = <680000>;
+		regulator-max-microvolt = <960000>;
+		regulator-init-microvolt = <800000>;
+	};
+};
+
+&pwm_ao_ab {
+	status = "okay";
+};

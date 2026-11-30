@@ -1,0 +1,12 @@
+identifier: radxa_zero/g12a/m3
+name: Radxa Zero (SCP)
+type: mcu
+arch: arm
+ram: 64
+toolchain:
+  - zephyr
+  - gnuarmemb
+  - cross-compile
+supported:
+  - uart
+vendor: radxa
