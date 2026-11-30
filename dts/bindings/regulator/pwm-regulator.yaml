@@ -3,7 +3,8 @@
 
 description: |
   Regulator whose output voltage follows the duty cycle of a PWM linearly: the
-  continuous mode of the Linux binding, the duty cycle in percent. The rail is
+  continuous mode of the Linux binding, the duty cycle in percent. With a
+  voltage-table, the voltages and duty cycles of the table instead. The rail is
   always on; its voltage cannot be read back, so regulator-init-microvolt gives
   the one set at init.
 
@@ -41,3 +42,19 @@ properties:
 
   regulator-init-microvolt:
     required: true
+
+  voltage-table:
+    type: array
+    description: |
+      Voltage (uV) and duty cycle pairs, by increasing voltage, for a regulator
+      whose voltage does not follow the duty cycle linearly. A request gets the
+      first voltage of the table at or above its minimum. The duty cycles are in
+      pwm-dutycycle-unit.
+
+  pwm-dutycycle-unit:
+    type: int
+    default: 100
+    description: |
+      Unit of the voltage-table duty cycles: 100 for percent, the PWM period in
+      cycles to give them in cycles of high time. pwm-dutycycle-range stays in
+      percent, where Linux applies this unit to it and keeps the table in percent.
