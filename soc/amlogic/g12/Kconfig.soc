@@ -12,6 +12,17 @@ config SOC_G12_M3
 	help
 	  System control processor (Cortex-M3, always-on domain) of an Amlogic G12 SoC
 
+config SOC_G12A
+	bool
+	select SOC_SERIES_G12
+	help
+	  Amlogic G12A (S905X2, S905D2, S905Y2)
+
+config SOC_G12A_M3
+	bool
+	select SOC_G12A
+	select SOC_G12_M3
+
 config SOC_G12B
 	bool
 	select SOC_SERIES_G12
@@ -38,5 +49,6 @@ config SOC_SERIES
 	default "g12" if SOC_SERIES_G12
 
 config SOC
+	default "g12a" if SOC_G12A
 	default "g12b" if SOC_G12B
 	default "sm1" if SOC_SM1

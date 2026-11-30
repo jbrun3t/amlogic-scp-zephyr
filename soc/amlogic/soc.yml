@@ -3,6 +3,9 @@ family:
     series:
       - name: g12
         socs:
+          - name: g12a
+            cpuclusters:
+              - name: m3
           - name: g12b
             cpuclusters:
               - name: m3
