@@ -6,10 +6,20 @@ config CLOCK_CONTROL_AMLOGIC_GXL
 	default y
 	depends on DT_HAS_AMLOGIC_GXL_CLKC_ENABLED
 	depends on CLOCK_CONTROL
-	select CLOCK_CONTROL_AMLOGIC
+	select CLOCK_CONTROL_AMLOGIC_GX
 	help
 	  Clocks of the Amlogic GXL as the system control processor drives them: the A53 clock
 	  rate, for DVFS, and the PLLs stopped in system suspend.
+
+config CLOCK_CONTROL_AMLOGIC_GXBB
+	bool "Amlogic GXBB clock controller"
+	default y
+	depends on DT_HAS_AMLOGIC_GXBB_CLKC_ENABLED
+	depends on CLOCK_CONTROL
+	select CLOCK_CONTROL_AMLOGIC_GX
+	help
+	  Clocks of the Amlogic GXBB as the system control processor drives them: the A53 clock
+	  rate, for DVFS.
 
 config CLOCK_CONTROL_AMLOGIC_G12A
 	bool "Amlogic G12A clock controller"
@@ -25,3 +35,9 @@ config CLOCK_CONTROL_AMLOGIC
 	bool
 	help
 	  PLL code shared by the Amlogic clock controllers.
+
+config CLOCK_CONTROL_AMLOGIC_GX
+	bool
+	select CLOCK_CONTROL_AMLOGIC
+	help
+	  A53 clock rate code shared by the Amlogic GX clock controllers.
