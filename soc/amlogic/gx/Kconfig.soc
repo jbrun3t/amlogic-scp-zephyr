@@ -12,6 +12,17 @@ config SOC_GX_M3
 	help
 	  System control processor (Cortex-M3, always-on domain) of an Amlogic GX SoC
 
+config SOC_GXBB
+	bool
+	select SOC_SERIES_GX
+	help
+	  Amlogic GXBB (S905)
+
+config SOC_GXBB_M3
+	bool
+	select SOC_GXBB
+	select SOC_GX_M3
+
 config SOC_GXL
 	bool
 	select SOC_SERIES_GX
@@ -27,4 +38,5 @@ config SOC_SERIES
 	default "gx" if SOC_SERIES_GX
 
 config SOC
+	default "gxbb" if SOC_GXBB
 	default "gxl" if SOC_GXL

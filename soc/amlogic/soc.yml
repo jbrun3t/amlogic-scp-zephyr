@@ -14,6 +14,9 @@ family:
               - name: m3
       - name: gx
         socs:
+          - name: gxbb
+            cpuclusters:
+              - name: m3
           - name: gxl
             cpuclusters:
               - name: m3

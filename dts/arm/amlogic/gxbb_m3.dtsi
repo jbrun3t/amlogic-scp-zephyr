@@ -1,0 +1,90 @@
+/*
+ * Copyright (c) 2026 BayLibre SAS
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * System control processor of the Amlogic GXBB: a Cortex-M3 in the always-on domain, running from
+ * its private SRAM, which Amlogic's GXBB BL30 uses up to 56 KiB (its own image below 0x1000a000,
+ * BL301 and the command areas above). The SPL sends the image. It sees the AP peripherals at their
+ * AP addresses.
+ */
+
+#include <mem.h>
+#include <freq.h>
+#include <arm/armv7-m.dtsi>
+
+/ {
+	cpus {
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		cpu0: cpu@0 {
+			device_type = "cpu";
+			compatible = "arm,cortex-m3";
+			reg = <0>;
+			clock-frequency = <166666667>;
+		};
+	};
+
+	sram0: memory@10000000 {
+		compatible = "mmio-sram";
+		reg = <0x10000000 DT_SIZE_K(56)>;
+	};
+
+	soc {
+		/*
+		 * HIU mailbox, through its secure alias as Amlogic's GXBB BL30 serves it: the AP
+		 * rings channels 3 (secure), 4 and 5 (non-secure low/high priority); the SCP
+		 * answers on channels 0, 1 and 2.
+		 */
+		mbox: mailbox@da83c404 {
+			compatible = "amlogic,meson-mbox";
+			reg = <0xda83c404 0x48>;
+			interrupts = <32 0>, <33 0>, <34 0>;
+			amlogic,rx-channels = <3 4 5>;
+			amlogic,tx-channels = [00 01 02];
+			#mbox-cells = <1>;
+			status = "disabled";
+		};
+
+		clkc: clock-controller@c883c000 {
+			compatible = "amlogic,gxbb-clkc";
+			reg = <0xc883c000 0x400>;
+			#clock-cells = <1>;
+		};
+
+		/* PWM_A and PWM_B */
+		pwm_ab: pwm@c1108550 {
+			compatible = "amlogic,meson-gxbb-pwm";
+			reg = <0xc1108550 0xc>;
+			#pwm-cells = <3>;
+			status = "disabled";
+		};
+
+		/* PWM_C and PWM_D */
+		pwm_cd: pwm@c1108650 {
+			compatible = "amlogic,meson-gxbb-pwm";
+			reg = <0xc1108650 0xc>;
+			#pwm-cells = <3>;
+			status = "disabled";
+		};
+
+		/*
+		 * Same registers, timing word and bits as GXL (GXBB BL30 0x1000241c), which issues
+		 * the block select and the start in one write instead of two.
+		 */
+		efuse: efuse@c8830000 {
+			compatible = "amlogic,gxl-efuse";
+			reg = <0xc8830000 0x34>;
+		};
+
+		uart_ao: serial@c81004c0 {
+			compatible = "amlogic,meson-gx-uart";
+			reg = <0xc81004c0 0x18>;
+			status = "disabled";
+		};
+	};
+};
+
+&nvic {
+	arm,num-irq-priority-bits = <3>;
+};
