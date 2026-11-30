@@ -7,5 +7,6 @@ zephyr_library_sources(
   soc_info.c
   topology.c
 )
+zephyr_library_sources_ifdef(CONFIG_SOC_G12A sm1.c power_g12a.c)
 zephyr_library_sources_ifdef(CONFIG_SOC_G12B g12b.c power_g12b.c)
 zephyr_library_sources_ifdef(CONFIG_SOC_SM1 sm1.c power_sm1.c)

@@ -2,8 +2,10 @@
  * Copyright (c) 2026 BayLibre SAS
  * SPDX-License-Identifier: Apache-2.0
  *
- * SM1: four Cortex-A55 and their DSU. Values as Amlogic's SM1 BL30 uses them (DMC idle 0x10003314,
- * revision 0x10003a6c).
+ * SM1 (four Cortex-A55 and their DSU) and G12A (four Cortex-A53). Values as Amlogic's BL30, one
+ * image for both, uses them on either SoC (g12a_v1.1.3379: DMC idle 0x10003314, revision
+ * 0x10003a6c; g12a_v1.1.3390: DMC idle 0x10003438, revision 0x10004254, package 0x100012d4,
+ * thermal 0x100029c6).
  */
 #include "g12_soc.h"
 #include "sm1.h"

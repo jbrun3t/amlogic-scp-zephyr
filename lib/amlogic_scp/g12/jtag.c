@@ -3,8 +3,9 @@
  * SPDX-License-Identifier: Apache-2.0
  *
  * JTAG access, as Amlogic's BL30 grants it (SM1 0x100018e4, 0x10001858): the debug port of the
- * SCP (M3) or of the AP cluster 0 (A55 on SM1, A53 on G12B), on the AO pins (GPIOAO_6 to 9, saved
- * and restored) or on the EE pins. The G12B A73 port is not offered: TF-A's selects do not name it.
+ * SCP (M3) or of the AP cluster 0 (A55 on SM1, A53 on G12A and G12B), on the AO pins (GPIOAO_6
+ * to 9, saved and restored) or on the EE pins. The G12B A73 port is not offered: TF-A's selects
+ * do not name it.
  * Secure JTAG (AO_SEC_SD_CFG10 bit 11, password scheme) is not supported.
  */
 #include <errno.h>
