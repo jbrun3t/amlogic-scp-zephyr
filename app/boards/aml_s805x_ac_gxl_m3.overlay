@@ -1,0 +1,59 @@
+/*
+ * Copyright (c) 2026 BayLibre SAS
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * AML-S805X-AC (S805X), 512 MiB and 1 GiB alike. The operating points are those of Amlogic's
+ * BL301 for this board (0x1000c6e4, six up to 1.2 GHz), at the rates the CPU clock reaches
+ * exactly (667 MHz is fclk_div3).
+ */
+#include "amlogic_scp.dtsi"
+#include <zephyr/dt-bindings/clock/amlogic-gxl-clkc.h>
+
+/ {
+	/* No supplies switched yet: the GX GPIO banks have no driver */
+	scp_standby: scp-standby {
+		compatible = "amlogic,scp-standby";
+		cpu-park-clocks = <&clkc AMLOGIC_GXL_CLKID_CPU>;
+		cpu-clocks = <&clkc AMLOGIC_GXL_CLKID_SYS_PLL>;
+		bus-clocks = <&clkc AMLOGIC_GXL_CLKID_FIXED_PLL>;
+	};
+
+	scp_dvfs: scp-dvfs {
+		compatible = "amlogic,scp-dvfs";
+		mboxes = <&mbox 4>, <&mbox 1>, <&mbox 5>, <&mbox 2>;
+		mbox-names = "low-rx", "low-tx", "high-rx", "high-tx";
+		clocks = <&clkc AMLOGIC_GXL_CLKID_CPU>;
+		cpu-supply = <&vcck>;
+		clock-latency-ns = <200000>;
+
+		opp-100000000 {
+			opp-hz = <100000000>;
+			opp-microvolt = <910000>;
+		};
+
+		opp-250000000 {
+			opp-hz = <250000000>;
+			opp-microvolt = <910000>;
+		};
+
+		opp-500000000 {
+			opp-hz = <500000000>;
+			opp-microvolt = <910000>;
+		};
+
+		opp-666666666 {
+			opp-hz = <666666666>;
+			opp-microvolt = <950000>;
+		};
+
+		opp-1000000000 {
+			opp-hz = <1000000000>;
+			opp-microvolt = <990000>;
+		};
+
+		opp-1200000000 {
+			opp-hz = <1200000000>;
+			opp-microvolt = <1070000>;
+		};
+	};
+};
