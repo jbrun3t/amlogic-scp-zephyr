@@ -1,0 +1,12 @@
+identifier: odroid_c2/gxbb/m3
+name: Hardkernel ODROID-C2 (SCP)
+type: mcu
+arch: arm
+ram: 56
+toolchain:
+  - zephyr
+  - gnuarmemb
+  - cross-compile
+supported:
+  - uart
+vendor: hardkernel

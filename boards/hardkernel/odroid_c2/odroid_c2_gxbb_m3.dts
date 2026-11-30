@@ -1,0 +1,61 @@
+/*
+ * Copyright (c) 2026 BayLibre SAS
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/dts-v1/;
+
+#include <amlogic/gxbb_m3.dtsi>
+#include <zephyr/dt-bindings/pwm/pwm.h>
+
+/ {
+	model = "Hardkernel ODROID-C2 system control processor";
+	compatible = "hardkernel,odroid-c2", "amlogic,gxbb";
+
+	chosen {
+		zephyr,sram = &sram0;
+		zephyr,console = &uart_ao;
+	};
+
+	/*
+	 * VCCK, the A53 supply: an MP2161 whose feedback node PWM_B pulls through an RC filter
+	 * (VCCK_PWM on GPIODV_29, which the SPL muxes; schematic rev 0.1, POWER sheet). Not linear
+	 * in the duty cycle: the table and the 298 crystal cycle period are those of Amlogic's
+	 * BL301 for the board (0x1000b638), duty cycles in cycles high. Its 1100 mV entry,
+	 * 0x00180109, is 24 cycles high over a period of 289 where every other entry has 298: 24
+	 * over 298 here. The ramp is the pace of that BL301 (0x1000ae48: 3 entries, about 30 mV,
+	 * per 100 us).
+	 */
+	vcck: regulator-vcck {
+		compatible = "pwm-regulator";
+		regulator-name = "vcck";
+		pwms = <&pwm_ab 1 PWM_NSEC(12417) PWM_POLARITY_NORMAL>;
+		pwm-dutycycle-unit = <298>;
+		voltage-table = <860000 271>, <870000 261>, <880000 252>, <890000 243>,
+				<900000 234>, <910000 225>, <920000 214>, <930000 203>,
+				<940000 192>, <950000 181>, <960000 170>, <970000 160>,
+				<980000 150>, <990000 141>, <1000000 123>, <1010000 114>,
+				<1020000 105>, <1030000 96>, <1040000 87>, <1050000 78>,
+				<1060000 69>, <1070000 60>, <1080000 51>, <1090000 42>,
+				<1100000 24>, <1110000 15>, <1120000 10>, <1125000 5>,
+				<1130000 0>;
+		regulator-min-microvolt = <860000>;
+		regulator-max-microvolt = <1130000>;
+		regulator-init-microvolt = <1130000>;
+		regulator-ramp-delay = <300>;
+	};
+};
+
+/* shared with the AP console */
+&uart_ao {
+	status = "okay";
+	current-speed = <115200>;
+};
+
+&mbox {
+	status = "okay";
+};
+
+&pwm_ab {
+	status = "okay";
+};

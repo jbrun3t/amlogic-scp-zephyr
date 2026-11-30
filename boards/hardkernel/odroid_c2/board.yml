@@ -1,0 +1,6 @@
+board:
+  name: odroid_c2
+  full_name: ODROID-C2
+  vendor: hardkernel
+  socs:
+    - name: gxbb

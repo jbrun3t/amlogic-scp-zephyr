@@ -1,0 +1,5 @@
+# Copyright (c) 2026 BayLibre SAS
+# SPDX-License-Identifier: Apache-2.0
+
+config BOARD_ODROID_C2
+	select SOC_GXBB_M3 if BOARD_ODROID_C2_GXBB_M3
