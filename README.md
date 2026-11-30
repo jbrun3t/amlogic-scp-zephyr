@@ -1,9 +1,9 @@
 # Amlogic SCP firmware for Zephyr
 
-Zephyr module for the system control processor (Cortex-M3) of the Amlogic G12A, G12B, SM1 and GXL
-SoCs: boards, SoC support, drivers (UART, mailbox, GPIO, eFuse, PWM, PWM regulator, clocks), the
-SCP services library (`lib/amlogic_scp`) and the SCP firmware (`app/`), which serves the power
-requests of TF-A's BL31 and, on GXL, the CPU DVFS of Linux.
+Zephyr module for the system control processor (Cortex-M3) of the Amlogic G12A, G12B, SM1, GXL
+and GXBB SoCs: boards, SoC support, drivers (UART, mailbox, GPIO, eFuse, PWM, PWM regulator,
+clocks), the SCP services library (`lib/amlogic_scp`) and the SCP firmware (`app/`), which serves
+the power requests of TF-A's BL31 and, on GX, the CPU DVFS of Linux.
 
 | Board | SoC | Zephyr board |
 |---|---|---|
@@ -14,6 +14,7 @@ requests of TF-A's BL31 and, on GXL, the CPU DVFS of Linux.
 | Libre Computer AML-A311D-CC | G12B (A311D) | `aml_a311d_cc/g12b/m3` |
 | Khadas VIM3 | G12B (A311D) | `khadas_vim3/g12b/m3` |
 | Radxa Zero | G12A (S905Y2) | `radxa_zero/g12a/m3` |
+| Hardkernel ODROID-C2 | GXBB (S905) | `odroid_c2/gxbb/m3` |
 
 Built against Zephyr `da56cf412ec1e71197388a6b4e2279b4f3813a6e` (v4.5.0-4291-gda56cf412ec1), with
 the `cmsis_6` module.
@@ -28,8 +29,8 @@ ninja -C build
 ```
 
 The build writes `build/zephyr/scp.img`, `zephyr.bin` in Amlogic's image header
-(`scripts/scp_image.py`): G12A, G12B and SM1 load `scp.img`, GXL loads the raw `zephyr.bin`, at
+(`scripts/scp_image.py`): G12A, G12B and SM1 load `scp.img`, GX loads the raw `zephyr.bin`, at
 most 40 KiB.
 
-BL31 must be a TF-A that speaks Amlogic's secure SCPI and starts the SCP without BL301 (GXL:
-`AML_SCP_BL301=0`).
+BL31 must be a TF-A that speaks Amlogic's secure SCPI. On GXL it also starts the SCP, without BL301
+(`AML_SCP_BL301=0`). Elsewhere the SPL starts it; on GXBB, from an image without BL301.

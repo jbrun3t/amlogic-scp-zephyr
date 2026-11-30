@@ -9,6 +9,7 @@ common:
     - aml_s905x_cc/gxl/m3
     - khadas_vim3/g12b/m3
     - khadas_vim3l/sm1/m3
+    - odroid_c2/gxbb/m3
     - radxa_zero/g12a/m3
   integration_platforms:
     - aml_a311d_cc/g12b/m3
@@ -17,6 +18,7 @@ common:
     - aml_s905x_cc/gxl/m3
     - khadas_vim3/g12b/m3
     - khadas_vim3l/sm1/m3
+    - odroid_c2/gxbb/m3
     - radxa_zero/g12a/m3
 tests:
   sample.boards.amlogic.scp:
