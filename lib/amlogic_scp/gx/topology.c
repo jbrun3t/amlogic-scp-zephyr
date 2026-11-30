@@ -4,7 +4,7 @@
  */
 #include "aml_power.h"
 
-/* GXL: one cluster of four Cortex-A53 */
+/* GXBB and GXL: one cluster of four Cortex-A53 */
 unsigned int aml_num_clusters(void)
 {
 	return 1;
