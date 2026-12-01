@@ -75,6 +75,26 @@
 		efuse: efuse@c8830000 {
 			compatible = "amlogic,gxl-efuse";
 			reg = <0xc8830000 0x34>;
+
+			nvmem-layout {
+				compatible = "fixed-layout";
+				#address-cells = <1>;
+				#size-cells = <1>;
+
+				/* thermal sensor 16-bit trim */
+				thermal_trim: thermal-trim@a {
+					reg = <0xa 2>;
+					#nvmem-cell-cells = <0>;
+					read-only;
+				};
+
+				/* thermal sensor trim version */
+				thermal_version: thermal-version@d {
+					reg = <0xd 1>;
+					#nvmem-cell-cells = <0>;
+					read-only;
+				};
+			};
 		};
 
 		uart_ao: serial@c81004c0 {

@@ -196,7 +196,7 @@ static void request_handler(struct k_work *work)
 		chip_id(cmd, MSG_SIZE(word));
 		break;
 	case CMD_THERMAL_SYNC:
-		aml_thermal_trim_init(SCP_EFUSE);
+		aml_thermal_trim_init();
 		reply(cmd, 0);
 		break;
 	case CMD_JTAG_SET_STATE:

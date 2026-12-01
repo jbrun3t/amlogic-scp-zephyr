@@ -10,13 +10,13 @@
  *   GXL BL30 copies it (0x10003214): eFuse bytes 10 to 13, the 16-bit trim then the version.
  */
 #include <errno.h>
-#include <zephyr/drivers/otp.h>
 #include <zephyr/kernel.h>
+#include <zephyr/nvmem.h>
 #include <zephyr/sys/sys_io.h>
 #include <zephyr/sys/util.h>
 #include <soc.h>
 
-#include "aml_soc.h"
+#include "aml_soc_info.h"
 
 #define AO_SEC_SD_CFG12		0xc8100230
 #define ASSIST_HW_REV		0xc1107d4c	/* [7:0] chip id */
@@ -29,7 +29,7 @@
 #define CFG8_PACKAGE		GENMASK(23, 16)
 #define CFG8_REVISION		GENMASK(15, 8)
 
-#define EFUSE_THERMAL		10
+static const struct nvmem_cell thermal = NVMEM_CELL_INIT(DT_NODELABEL(thermal));
 
 /* Revision letter, as Amlogic's GXL BL30 maps the metal revision */
 static uint32_t chip_revision(void)
@@ -61,12 +61,12 @@ static void soc_id_init(void)
 	sys_write32(cfg8, AO_SEC_SD_CFG8);
 }
 
-int aml_thermal_trim_init(const struct device *efuse)
+int aml_thermal_trim_init(void)
 {
 	uint32_t trim;
 	int ret;
 
-	ret = otp_read(efuse, EFUSE_THERMAL, &trim, sizeof(trim));
+	ret = nvmem_cell_read(&thermal, &trim, 0, sizeof(trim));
 	if (ret) {
 		return ret;
 	}
@@ -75,8 +75,8 @@ int aml_thermal_trim_init(const struct device *efuse)
 	return 0;
 }
 
-void aml_soc_info_init(const struct device *efuse)
+void aml_soc_info_init(void)
 {
 	soc_id_init();
-	aml_thermal_trim_init(efuse);
+	aml_thermal_trim_init();
 }

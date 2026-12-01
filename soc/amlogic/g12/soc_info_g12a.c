@@ -1,0 +1,15 @@
+/*
+ * Copyright (c) 2026 BayLibre SAS
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * G12A and SM1. Values as Amlogic's BL30, one image for both, uses them on either SoC
+ * (g12a_v1.1.3379: revision 0x10003a6c; g12a_v1.1.3390: revision 0x10004254, package 0x100012d4,
+ * thermal 0x100029c6).
+ */
+#include "soc_info.h"
+
+const struct g12_soc_info g12_soc_info = {
+	.chip_rev_b = 0x11113111,
+	.package_swapped = true,
+	.thermal_type_required = true,
+};

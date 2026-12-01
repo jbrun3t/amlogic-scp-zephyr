@@ -7,6 +7,13 @@ if SOC_FAMILY_AMLOGIC
 config WATCHDOG
 	default y
 
+# aml_soc_info_init() reads the thermal calibration from the eFuse cells of the devicetree
+config OTP
+	default y
+
+config NVMEM
+	default y
+
 rsource "*/Kconfig.defconfig"
 
 endif # SOC_FAMILY_AMLOGIC

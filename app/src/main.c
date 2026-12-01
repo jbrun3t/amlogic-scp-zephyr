@@ -36,7 +36,7 @@ int main(void)
 	int ret;
 
 	reboot_reason_init();
-	aml_soc_info_init(SCP_EFUSE);
+	aml_soc_info_init();
 	scp_wake_alarm_clear();
 
 	ret = scpi_legacy_init();

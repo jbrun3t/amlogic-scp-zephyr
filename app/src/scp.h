@@ -16,6 +16,7 @@
 #include <zephyr/toolchain.h>
 
 #include <aml_soc.h>
+#include <aml_soc_info.h>
 #include <soc.h>
 
 /* The AP power controller, and its number of clusters */

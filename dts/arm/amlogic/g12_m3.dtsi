@@ -132,6 +132,33 @@
 		efuse: efuse@ff630000 {
 			compatible = "amlogic,g12a-efuse";
 			reg = <0xff630000 0x30>;
+
+			nvmem-layout {
+				compatible = "fixed-layout";
+				#address-cells = <1>;
+				#size-cells = <1>;
+
+				/* thermal sensors: bit 7 calibrated, [3:2] sensor type */
+				thermal_flag: thermal-flag@11 {
+					reg = <0x11 1>;
+					#nvmem-cell-cells = <0>;
+					read-only;
+				};
+
+				/* CPU sensor 16-bit trim */
+				thermal_cpu: thermal-cpu@14 {
+					reg = <0x14 2>;
+					#nvmem-cell-cells = <0>;
+					read-only;
+				};
+
+				/* DDR sensor 16-bit trim */
+				thermal_ddr: thermal-ddr@16 {
+					reg = <0x16 2>;
+					#nvmem-cell-cells = <0>;
+					read-only;
+				};
+			};
 		};
 
 		/* AO PWM_A and PWM_B: the GX PWM block, the crystal on clock select 0 */

@@ -2,5 +2,3 @@
 # SPDX-License-Identifier: Apache-2.0
 
 zephyr_library_sources(jtag.c)
-zephyr_library_sources_ifdef(CONFIG_SOC_GXBB soc_info_gxbb.c)
-zephyr_library_sources_ifdef(CONFIG_SOC_GXL soc_info_gxl.c)
