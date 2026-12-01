@@ -1,0 +1,12 @@
+identifier: s400/axg/m3
+name: Amlogic S400 (SCP)
+type: mcu
+arch: arm
+ram: 56
+toolchain:
+  - zephyr
+  - gnuarmemb
+  - cross-compile
+supported:
+  - uart
+vendor: amlogic

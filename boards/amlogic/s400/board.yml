@@ -1,0 +1,6 @@
+board:
+  name: s400
+  full_name: Amlogic S400
+  vendor: amlogic
+  socs:
+    - name: axg
