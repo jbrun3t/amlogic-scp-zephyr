@@ -13,6 +13,7 @@
 / {
 	scp_standby: scp-standby {
 		compatible = "amlogic,scp-standby";
+		cpu-park-clocks = <&clkc AMLOGIC_G12A_CLKID_CPU>;
 		cpu-clocks = <&clkc AMLOGIC_G12A_CLKID_SYS_PLL>,
 			     <&clkc AMLOGIC_G12A_CLKID_GP1_PLL>,
 			     <&clkc AMLOGIC_G12A_CLKID_GP0_PLL>;
