@@ -1,0 +1,20 @@
+# Copyright (c) 2026 BayLibre SAS
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  Amlogic AXG clock controller, in the HIU register block. Clock IDs are in
+  include/zephyr/dt-bindings/clock/amlogic-axg-clkc.h.
+
+compatible: "amlogic,axg-clkc"
+
+include: [clock-controller.yaml, base.yaml]
+
+properties:
+  reg:
+    required: true
+
+  "#clock-cells":
+    const: 1
+
+clock-cells:
+  - id

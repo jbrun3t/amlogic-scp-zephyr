@@ -2,12 +2,12 @@
  * Copyright (c) 2026 BayLibre SAS
  * SPDX-License-Identifier: Apache-2.0
  *
- * A53 clock of the Amlogic GX clock controllers. HHI_SYS_CPU_CLK_CNTL0: the final mux takes the
- * SYS PLL or the dynamic mux; the dynamic mux takes one of two channels, each a pre-mux (crystal,
- * fclk_div2, fclk_div3) and an optional divider. Rates up to 1 GHz come from the dynamic mux: the
- * idle channel is set up, then selected. Above, the CPU runs from the dynamic mux at 1 GHz while
- * the SYS PLL relocks, then from the PLL. A rate is rounded down to the closest one reachable; the
- * caller keeps the A53 supply high enough for both the old and the new rate.
+ * A53 clock of the Amlogic GX and AXG clock controllers. HHI_SYS_CPU_CLK_CNTL0: the final mux
+ * takes the SYS PLL or the dynamic mux; the dynamic mux takes one of two channels, each a pre-mux
+ * (crystal, fclk_div2, fclk_div3) and an optional divider. Rates up to 1 GHz come from the dynamic
+ * mux: the idle channel is set up, then selected. Above, the CPU runs from the dynamic mux at 1 GHz
+ * while the SYS PLL relocks, then from the PLL. A rate is rounded down to the closest one
+ * reachable; the caller keeps the A53 supply high enough for both the old and the new rate.
  */
 #include <errno.h>
 #include <zephyr/device.h>
@@ -35,7 +35,7 @@
 
 #define FCLK_HZ			2000000000U
 #define DYN_MAX_HZ		(FCLK_HZ / 2U)
-/* Lowest SYS PLL rate used, the first of Amlogic's tables on GXBB and GXL */
+/* Lowest SYS PLL rate used, the first of Amlogic's tables on GXBB, GXL and AXG */
 #define PLL_MIN_HZ		(42U * XTAL_HZ)
 
 #define MUX_TIMEOUT_US		1000

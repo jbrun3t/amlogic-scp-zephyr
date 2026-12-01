@@ -2,7 +2,7 @@
  * Copyright (c) 2026 BayLibre SAS
  * SPDX-License-Identifier: Apache-2.0
  *
- * A53 clock rate shared by the Amlogic GX clock controllers.
+ * A53 clock rate shared by the Amlogic GX and AXG clock controllers.
  */
 #ifndef ZEPHYR_DRIVERS_CLOCK_CONTROL_CLOCK_CONTROL_AMLOGIC_GX_H_
 #define ZEPHYR_DRIVERS_CLOCK_CONTROL_CLOCK_CONTROL_AMLOGIC_GX_H_
