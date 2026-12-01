@@ -1,0 +1,14 @@
+/*
+ * Copyright (c) 2026 BayLibre SAS
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * System control processor of the Amlogic G12B.
+ */
+
+#include <amlogic/g12_m3.dtsi>
+
+/* GPIOE_2 carries the A73 supply PWM */
+&reboot {
+	release-gpios = <&gpio_e 0 GPIO_ACTIVE_HIGH>, <&gpio_e 1 GPIO_ACTIVE_HIGH>,
+			<&gpio_e 2 GPIO_ACTIVE_HIGH>;
+};

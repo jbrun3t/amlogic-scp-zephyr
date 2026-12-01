@@ -1,0 +1,16 @@
+# Copyright (c) 2026 BayLibre SAS
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  SoC reset by the Amlogic SCP. The watchdog reset leaves the AO pads as they are: sys_arch_reboot()
+  first turns the pins of release-gpios into inputs without pull.
+
+compatible: "amlogic,reboot"
+
+include: base.yaml
+
+properties:
+  release-gpios:
+    type: phandle-array
+    required: true
+    description: Pins set as inputs without pull before the SoC reset.

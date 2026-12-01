@@ -9,8 +9,18 @@
 #include <mem.h>
 #include <freq.h>
 #include <arm/armv7-m.dtsi>
+#include <zephyr/dt-bindings/gpio/gpio.h>
 
 / {
+	/*
+	 * The CPU and VDDEE PWM pins, released before the SoC reset. SM1 and G12A: GPIOE_0 and
+	 * GPIOE_1, as Amlogic's BL30, one image for both, releases them (g12a_v1.1.3390 0x1000284c).
+	 */
+	reboot: reboot {
+		compatible = "amlogic,reboot";
+		release-gpios = <&gpio_e 0 GPIO_ACTIVE_HIGH>, <&gpio_e 1 GPIO_ACTIVE_HIGH>;
+	};
+
 	cpus {
 		#address-cells = <1>;
 		#size-cells = <0>;
@@ -75,7 +85,6 @@
 			ngpios = <3>;
 			amlogic,bit-offset = <16>;
 			amlogic,mux-slot = <4>;
-			status = "disabled";
 		};
 
 		gpio_test_n: gpio@ff800034 {
