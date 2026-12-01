@@ -17,5 +17,5 @@ set(SOC_LINKER_SCRIPT ${ZEPHYR_BASE}/include/zephyr/arch/arm/cortex_m/scripts/li
 # 0x1000a000, where it takes BL301.
 set_property(GLOBAL APPEND PROPERTY extra_post_build_commands
   COMMAND ${CMAKE_COMMAND} -DIMAGE=${PROJECT_BINARY_DIR}/${CONFIG_KERNEL_BIN_NAME}.bin
-          -DMAX_SIZE=40960 -P ${CMAKE_CURRENT_LIST_DIR}/image_size.cmake
+          -DMAX_SIZE=40960 -P ${CMAKE_CURRENT_LIST_DIR}/../common/image_size.cmake
 )
