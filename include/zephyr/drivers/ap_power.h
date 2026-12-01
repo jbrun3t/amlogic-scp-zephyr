@@ -8,6 +8,7 @@
 #ifndef ZEPHYR_INCLUDE_DRIVERS_AP_POWER_H_
 #define ZEPHYR_INCLUDE_DRIVERS_AP_POWER_H_
 
+#include <errno.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <zephyr/device.h>
@@ -26,6 +27,8 @@ __subsystem struct ap_power_driver_api {
 	void (*cpus_off)(const struct device *dev);
 	int (*cluster_off)(const struct device *dev, unsigned int cluster);
 	int (*cluster_on)(const struct device *dev, unsigned int cluster);
+	/* optional */
+	void (*boot_cpu_prepare)(const struct device *dev);
 };
 
 /* Clusters of the SoC. */
@@ -85,6 +88,23 @@ static inline int ap_power_cluster_off(const struct device *dev, unsigned int cl
 static inline int ap_power_cluster_on(const struct device *dev, unsigned int cluster)
 {
 	return DEVICE_API_GET(ap_power, dev)->cluster_on(dev, cluster);
+}
+
+/*
+ * Give the boot CPU what the BootROM needs to run on it after a SoC reset that leaves the AP
+ * power controls as they are. For sys_arch_reboot(): it uses no kernel service, the system clock
+ * stopped. -ENOSYS where the SoC needs nothing.
+ */
+static inline int ap_power_boot_cpu_prepare(const struct device *dev)
+{
+	const struct ap_power_driver_api *api = DEVICE_API_GET(ap_power, dev);
+
+	if (api->boot_cpu_prepare == NULL) {
+		return -ENOSYS;
+	}
+	api->boot_cpu_prepare(dev);
+
+	return 0;
 }
 
 #endif /* ZEPHYR_INCLUDE_DRIVERS_AP_POWER_H_ */

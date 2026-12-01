@@ -34,5 +34,6 @@ bool ap_power_gx_cpu_powered(const struct device *dev, unsigned int cluster, uns
 void ap_power_gx_cpus_off(const struct device *dev);
 int ap_power_gx_cluster_off(const struct device *dev, unsigned int cluster);
 int ap_power_gx_cluster_on(const struct device *dev, unsigned int cluster);
+void ap_power_gx_boot_cpu_prepare(const struct device *dev);
 
 #endif /* ZEPHYR_DRIVERS_AP_POWER_AP_POWER_AMLOGIC_GX_H_ */

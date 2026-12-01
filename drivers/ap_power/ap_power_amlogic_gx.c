@@ -24,6 +24,7 @@
 #include <zephyr/sys/printk.h>
 #include <zephyr/sys/sys_io.h>
 #include <zephyr/sys/util.h>
+#include <soc.h>
 
 #include "aml_io.h"
 #include "ap_power_amlogic_gx.h"
@@ -160,4 +161,31 @@ int ap_power_gx_cluster_on(const struct device *dev, unsigned int cluster)
 	ARG_UNUSED(dev);
 
 	return cluster == 0U ? 0 : -EINVAL;
+}
+
+/* sys_reboot() stops the system clock before the SoC reset: time with ISA timer E (1 MHz) */
+static void timer_e_delay_us(uint32_t us)
+{
+	uint32_t start = sys_read32(ISA_TIMERE);
+
+	while (sys_read32(ISA_TIMERE) - start < us) {
+	}
+}
+
+/*
+ * Give CPU0 power back, held in reset, for the BootROM after a watchdog reset: the core power
+ * controls are AO registers, which that reset leaves as they are.
+ */
+void ap_power_gx_boot_cpu_prepare(const struct device *dev)
+{
+	const struct ap_power_gx_config *cfg = dev->config;
+
+	aml_rmw(cfg->reset, 0, BIT(0));
+	aml_rmw(cfg->pwr + CNTL1, CNTL1_SWITCH(0), 0);
+	timer_e_delay_us(50);
+	/* its memories: without them the S805X BootROM stops after its first console output */
+	aml_rmw(cfg->pwr + MEM_PD1, GENMASK(3, 0), 0);
+	timer_e_delay_us(100);
+	aml_rmw(cfg->pwr + CNTL0, BIT(0), 0);
+	aml_rmw(cfg->warm, GP_CFG7_WARM(0), 0);
 }

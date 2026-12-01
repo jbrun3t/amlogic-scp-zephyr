@@ -48,6 +48,7 @@ static DEVICE_API(ap_power, ap_power_gxbb_api) = {
 	.cpus_off = ap_power_gx_cpus_off,
 	.cluster_off = ap_power_gx_cluster_off,
 	.cluster_on = ap_power_gx_cluster_on,
+	.boot_cpu_prepare = ap_power_gx_boot_cpu_prepare,
 };
 
 #define AP_POWER_GXBB_DEFINE(inst)                                                                 \
