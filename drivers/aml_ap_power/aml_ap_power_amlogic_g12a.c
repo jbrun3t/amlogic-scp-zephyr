@@ -14,6 +14,9 @@
  * request (0x10003b0a), and CPU0 only with the cluster, which it restarts from reset with it.
  * The cores restart through the BootROM, which takes its warm boot path to the PSCI mailbox entry
  * on the flag of the core in AO_SEC_GP_CFG7.
+ *
+ * One step departs from that BL30: a core's warm flag is set before its reset release, as the
+ * BootROM reads it as the core leaves reset.
  */
 #define DT_DRV_COMPAT amlogic_g12a_ap_power
 
@@ -92,9 +95,9 @@ static int aml_ap_power_g12a_cpu_on(const struct device *dev, unsigned int clust
 	aml_rmw(cfg->pwr + MEM_PD0, PD0_CORE(cpu), 0);
 	aml_rmw(cfg->pwr + CNTL0, BIT(cpu), 0);
 	k_busy_wait(5);
+	aml_rmw(cfg->warm, 0, GP_CFG7_WARM(cpu));
 	aml_rmw(cfg->reset, BIT(cpu), 0);
 	aml_rmw(cfg->cpu + CFG7, 0, CFG7_CORE_ON(cpu));
-	aml_rmw(cfg->warm, 0, GP_CFG7_WARM(cpu));
 
 	return 0;
 }
