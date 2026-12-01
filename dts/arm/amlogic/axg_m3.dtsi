@@ -1,0 +1,136 @@
+/*
+ * Copyright (c) 2026 BayLibre SAS
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * System control processor of the Amlogic AXG: a Cortex-M3 in the always-on domain, running from
+ * its private SRAM, which Amlogic's AXG BL30 uses up to 56 KiB. TF-A uploads 40 KiB of image into
+ * it (bl30_image_info, 0xa000). It sees the AP peripherals at their AP addresses, the AP SRAM
+ * included.
+ */
+
+#include <mem.h>
+#include <freq.h>
+#include <arm/armv7-m.dtsi>
+
+/ {
+	cpus {
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		cpu0: cpu@0 {
+			device_type = "cpu";
+			compatible = "arm,cortex-m3";
+			reg = <0>;
+			/* clk81, fclk_div4 / 3 as the SPL sets it, taken to clock the M3 as on GX */
+			clock-frequency = <166666667>;
+		};
+	};
+
+	sram0: memory@10000000 {
+		compatible = "mmio-sram";
+		reg = <0x10000000 DT_SIZE_K(56)>;
+	};
+
+	soc {
+		/*
+		 * HIU mailbox, as Amlogic's AXG BL30 serves it: the AP rings channels 3 (secure), 4
+		 * and 5 (non-secure low/high priority); the SCP answers on channels 0, 1 and 2.
+		 */
+		mbox: mailbox@ff63c404 {
+			compatible = "amlogic,meson-mbox";
+			reg = <0xff63c404 0x48>;
+			interrupts = <32 0>, <33 0>, <34 0>;
+			amlogic,rx-channels = <3 4 5>;
+			amlogic,tx-channels = [00 01 02];
+			#mbox-cells = <1>;
+			status = "disabled";
+		};
+
+		clkc: clock-controller@ff63c000 {
+			compatible = "amlogic,axg-clkc";
+			reg = <0xff63c000 0x400>;
+			#clock-cells = <1>;
+		};
+
+		/* AO PWM_A and PWM_B: the GX PWM block, the crystal on clock select 0 */
+		pwm_ao_ab: pwm@ff807000 {
+			compatible = "amlogic,meson-gxbb-pwm";
+			reg = <0xff807000 0xc>;
+			#pwm-cells = <3>;
+			status = "disabled";
+		};
+
+		/* AO PWM_C and PWM_D */
+		pwm_ao_cd: pwm@ff802000 {
+			compatible = "amlogic,meson-gxbb-pwm";
+			reg = <0xff802000 0xc>;
+			#pwm-cells = <3>;
+			status = "disabled";
+		};
+
+		/* The registers and read sequence of the G12A eFuse, as Amlogic's AXG BL30 reads it */
+		efuse: efuse@ff630000 {
+			compatible = "amlogic,g12a-efuse";
+			reg = <0xff630000 0x30>;
+
+			nvmem-layout {
+				compatible = "fixed-layout";
+				#address-cells = <1>;
+				#size-cells = <1>;
+
+				/*
+				 * thermal sensor calibration: 16-bit trim, version at +3, Amlogic's
+				 * further bytes at +4 and +10
+				 */
+				thermal: thermal@a {
+					reg = <0xa 11>;
+					#nvmem-cell-cells = <0>;
+					read-only;
+				};
+			};
+		};
+
+		uart_ao: serial@ff803000 {
+			compatible = "amlogic,meson-gx-uart";
+			reg = <0xff803000 0x18>;
+			status = "disabled";
+		};
+
+		/*
+		 * AO watchdog, the design of the EE one. Its reset leaves the AO domain, so the SCP
+		 * and the AO pads, as they are.
+		 */
+		wdt_ao: watchdog@ff800120 {
+			compatible = "amlogic,meson-gxbb-wdt";
+			reg = <0xff800120 0x10>;
+			clock-frequency = <DT_FREQ_M(24)>;
+		};
+
+		/*
+		 * The four Cortex-A53: the GXBB registers and core sequence at the AXG addresses.
+		 * psci_mailbox: BL31's PSCI mailbox entries in the AP SRAM.
+		 */
+		ap_power: power-controller@ff8000e0 {
+			compatible = "amlogic,gxbb-ap-power";
+			reg = <0xff8000e0 0x1c>, <0xff63c160 4>, <0xff634648 0x20>, <0xff80025c 4>,
+			      <0xfffd3f00 0x40>;
+			reg-names = "pwr", "reset", "cpu", "warm", "psci_mailbox";
+			amlogic,cluster-cpus = <4>;
+		};
+
+		/*
+		 * The DMC and PCTL registers of the GXL self-refresh, at the same offsets with the
+		 * same values. Amlogic's AXG BL30 does more around it (PCTL low power and DFI
+		 * settings, DDR PLL and PHY state), which is not reproduced, as on GXL.
+		 */
+		dmc: memory-controller@ff638000 {
+			compatible = "amlogic,gxl-dmc";
+			reg = <0xff638000 4>, <0xff639000 0x124>;
+			reg-names = "dmc", "dram";
+		};
+	};
+};
+
+&nvic {
+	arm,num-irq-priority-bits = <3>;
+};

@@ -5,13 +5,15 @@
  * AP power of the Amlogic GX SoCs: four Cortex-A53 in one cluster, without P-channel. Each core
  * has a power switch (AO_RTI_PWR_SYS_CPU_CNTL1), an isolation (CNTL0), memory power-down bits
  * (MEM_PD0, MEM_PD1 for core 0) and a reset (HHI_SYS_CPU_RESET_CNTL), the same on GXBB and GXL
- * (S905 and S905X datasheets, A53 power domains). The core sequences are those of Amlogic's GXL
- * BL30 (0x10004a68), the same as its GXBB one (0x10003054, which leaves core 0 alone), with the
- * delays of its G12B one. The cores restart through the BootROM, which takes its warm boot path to
- * the PSCI mailbox entry on the flag of the core in AO_SEC_GP_CFG7: CPUs 1-3 wait for it, CPU0
- * reads it once and otherwise boots cold (GXL BootROM 2.4; on GXBB, Amlogic's BL30 and BL31 set
- * the same flag). The BootROM sets bit n of that register as core n starts (GXL BootROM 2.4,
- * 0xd9040084; Amlogic's GXL BL30 waits for CPU0's after a suspend): a core is on once it shows.
+ * (S905 and S905X datasheets, A53 power domains), and on AXG at its addresses. The core sequences
+ * are those of Amlogic's GXL BL30 (0x10004a68), the same as its GXBB one (0x10003054, which leaves
+ * core 0 alone) and its AXG one (which leaves core 0's MEM_PD1 alone), with the delays of its G12B
+ * one. The cores restart through the BootROM, which takes its warm boot path to the PSCI mailbox
+ * entry on the flag of the core in AO_SEC_GP_CFG7: CPUs 1-3 wait for it, CPU0 reads it once and
+ * otherwise boots cold (GXL BootROM 2.4; on GXBB, Amlogic's BL30 and BL31 set the same flag, on
+ * AXG its BL30). The BootROM sets bit n of that register as core n starts (GXL BootROM 2.4,
+ * 0xd9040084; Amlogic's GXL and AXG BL30 wait for CPU0's after a suspend): a core is on once it
+ * shows.
  * How a core is seen idle before its power-down differs (cpu_wait_idle of the SoC's driver).
  *
  * The cluster (L2 and SCU) stays powered, system suspend included: after a power-down of it (the

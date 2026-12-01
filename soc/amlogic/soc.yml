@@ -1,6 +1,11 @@
 family:
   - name: amlogic
     series:
+      - name: axg
+        socs:
+          - name: axg
+            cpuclusters:
+              - name: m3
       - name: g12
         socs:
           - name: g12a

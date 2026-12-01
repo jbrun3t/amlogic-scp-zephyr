@@ -1,0 +1,16 @@
+# Copyright (c) 2026 BayLibre SAS
+# SPDX-License-Identifier: Apache-2.0
+
+if SOC_AXG_M3
+
+config NUM_IRQS
+	default 128
+
+config SYS_CLOCK_HW_CYCLES_PER_SEC
+	default $(dt_node_int_prop_int,/cpus/cpu@0,clock-frequency)
+
+# sys_arch_reboot() gives CPU0 its power back through the AP power driver
+config AML_AP_POWER
+	default y
+
+endif # SOC_AXG_M3

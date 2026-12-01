@@ -2,8 +2,8 @@
  * Copyright (c) 2026 BayLibre SAS
  * SPDX-License-Identifier: Apache-2.0
  *
- * SoC reset, as Amlogic's GXL BL30 does it (0x10003770): the CPU and VDDEE rails stay as they are.
- * CPU0, powered down in standby, gets its power back first: the BootROM runs on it.
+ * SoC reset, as Amlogic's GXL BL30 (0x10003770) and AXG BL30 do it: the CPU and VDDEE rails stay as
+ * they are. CPU0, powered down in standby, gets its power back first: the BootROM runs on it.
  */
 #include <zephyr/device.h>
 #include <zephyr/drivers/aml_ap_power.h>

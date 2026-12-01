@@ -1,0 +1,26 @@
+# Copyright (c) 2026 BayLibre SAS
+# SPDX-License-Identifier: Apache-2.0
+
+config SOC_SERIES_AXG
+	bool
+	select SOC_FAMILY_AMLOGIC
+	help
+	  Amlogic AXG SoCs (A113D, A113X)
+
+config SOC_AXG
+	bool
+	select SOC_SERIES_AXG
+	help
+	  Amlogic AXG (A113D, A113X)
+
+config SOC_AXG_M3
+	bool
+	select SOC_AXG
+	help
+	  System control processor (Cortex-M3, always-on domain) of the Amlogic AXG
+
+config SOC_SERIES
+	default "axg" if SOC_SERIES_AXG
+
+config SOC
+	default "axg" if SOC_AXG

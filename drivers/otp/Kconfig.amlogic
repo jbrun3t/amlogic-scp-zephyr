@@ -8,7 +8,7 @@ config OTP_AMLOGIC_G12A
 	depends on OTP
 	select OTP_AMLOGIC
 	help
-	  eFuse of the Amlogic G12A, G12B and SM1, read from the system control processor.
+	  eFuse of the Amlogic G12A, G12B, SM1 and AXG, read from the system control processor.
 
 config OTP_AMLOGIC_GXL
 	bool "Amlogic GXL eFuse driver"

@@ -2,10 +2,11 @@
  * Copyright (c) 2026 BayLibre SAS
  * SPDX-License-Identifier: Apache-2.0
  *
- * GXBB: before a core powers down, wait as Amlogic's GXBB BL30 does (0x1000314c) for BL31 to
- * clear the word at +8 of the core's PSCI mailbox entry, at most 5 ms, then 1 ms, and power it down
- * whether or not it came. BL31 sets the word before its CPU_OFF request, the vendor one clears it
- * once the core is about to idle; mainline TF-A never clears it, so the wait always lasts 5 ms.
+ * GXBB and AXG: before a core powers down, wait as Amlogic's GXBB BL30 does (0x1000314c) for BL31
+ * to clear the word at +8 of the core's PSCI mailbox entry, at most 5 ms, then 1 ms, and power it
+ * down whether or not it came. Amlogic's AXG BL30 waits for the same word without a limit, then
+ * 50 us. BL31 sets the word before its CPU_OFF request, the vendor one clears it once the core is
+ * about to idle; mainline TF-A does too on AXG, never on GXBB, where the wait always lasts 5 ms.
  */
 #define DT_DRV_COMPAT amlogic_gxbb_ap_power
 

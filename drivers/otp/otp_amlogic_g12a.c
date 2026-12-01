@@ -2,9 +2,9 @@
  * Copyright (c) 2026 BayLibre SAS
  * SPDX-License-Identifier: Apache-2.0
  *
- * eFuse of the Amlogic G12A, G12B and SM1, read from the system control processor. The controller
- * reads one 16-byte block at a time: write the block number to START, wait for its busy bit, then
- * read RDATA0-3.
+ * eFuse of the Amlogic G12A, G12B, SM1 and AXG, read from the system control processor. The
+ * controller reads one 16-byte block at a time: write the block number to START, wait for its busy
+ * bit, then read RDATA0-3.
  */
 #define DT_DRV_COMPAT amlogic_g12a_efuse
 

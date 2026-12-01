@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  *
  * DRAM self-refresh in system suspend, through the GXL DMC (S905X datasheet, DMC and PCTL
- * registers): the DMC stops taking requests, then its PCTL puts the DRAM to sleep (self-refresh)
- * and wakes it. The DDR PLL and PHY keep running.
+ * registers), which AXG shares: the DMC stops taking requests, then its PCTL puts the DRAM to sleep
+ * (self-refresh) and wakes it. The DDR PLL and PHY keep running.
  */
 #define DT_DRV_COMPAT amlogic_gxl_dmc
 

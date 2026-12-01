@@ -27,6 +27,6 @@ config AML_DMC_AMLOGIC_GXL
 	default y
 	depends on DT_HAS_AMLOGIC_GXL_DMC_ENABLED
 	help
-	  DRAM self-refresh through the DMC of the Amlogic GXL.
+	  DRAM self-refresh through the DMC of the Amlogic GXL and AXG.
 
 endif # AML_DMC

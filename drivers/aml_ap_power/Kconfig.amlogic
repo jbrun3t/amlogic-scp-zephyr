@@ -36,7 +36,7 @@ config AML_AP_POWER_AMLOGIC_GXBB
 	depends on DT_HAS_AMLOGIC_GXBB_AP_POWER_ENABLED
 	select AML_AP_POWER_AMLOGIC_GX
 	help
-	  Power of the Cortex-A53 cores of the Amlogic GXBB.
+	  Power of the Cortex-A53 cores of the Amlogic GXBB and AXG.
 
 config AML_AP_POWER_AMLOGIC_GX
 	bool
