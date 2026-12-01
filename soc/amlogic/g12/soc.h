@@ -13,7 +13,6 @@
 /* Registers the SCP services share across Amlogic SoCs, at their G12 addresses */
 #define AO_RTI_STATUS_REG3	0xff80000c	/* reboot reason, kept over the watchdog reset */
 #define AO_DEBUG_REG2		0xff8000a8	/* virtual RTC alarm */
-#define AO_WATCHDOG_CNTL	0xff800120
 #define AO_SEC_SD_CFG8		0xff800220	/* chip id and revision */
 #define AO_SEC_SD_CFG15		0xff80023c
 #define ISA_TIMERE		0xffd0f188	/* 1 MHz counter, low word */

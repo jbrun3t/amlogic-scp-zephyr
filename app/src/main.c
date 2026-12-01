@@ -9,7 +9,6 @@
 #include <zephyr/sys/printk.h>
 #include <zephyr/sys/util.h>
 
-#include "aml_wdt.h"
 #include "scp.h"
 
 #define CFG15_REBOOT_REASON	GENMASK(15, 12)	/* read by U-Boot */
@@ -36,7 +35,6 @@ int main(void)
 {
 	int ret;
 
-	aml_wdt_stop();
 	reboot_reason_init();
 	aml_soc_info_init(SCP_EFUSE);
 	scp_wake_alarm_clear();
