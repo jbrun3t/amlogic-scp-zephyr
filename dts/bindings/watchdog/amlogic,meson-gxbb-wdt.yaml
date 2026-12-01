@@ -1,0 +1,20 @@
+# Copyright (c) 2026 BayLibre SAS
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  Amlogic watchdog (GX and G12): CNTL, CNTL1, TCNT and RESET registers, a tick generator dividing
+  its clock and a 16-bit tick count whose expiry resets the SoC. The EE and the AO watchdogs share
+  this layout.
+
+compatible: "amlogic,meson-gxbb-wdt"
+
+include: base.yaml
+
+properties:
+  reg:
+    required: true
+
+  clock-frequency:
+    type: int
+    required: true
+    description: Rate of the crystal, the tick clock (clock select 0), in Hz.

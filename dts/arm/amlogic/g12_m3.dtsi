@@ -138,6 +138,16 @@
 			interrupts = <1 0>;
 			status = "disabled";
 		};
+
+		/*
+		 * AO watchdog (A311D datasheet, AO_WATCHDOG_CNTL): the layout of the EE one. Its reset
+		 * leaves the AO domain, so the SCP and the AO pads, as they are.
+		 */
+		wdt_ao: watchdog@ff800120 {
+			compatible = "amlogic,meson-gxbb-wdt";
+			reg = <0xff800120 0x10>;
+			clock-frequency = <DT_FREQ_M(24)>;
+		};
 	};
 };
 

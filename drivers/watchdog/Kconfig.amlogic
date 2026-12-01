@@ -1,0 +1,12 @@
+# Copyright (c) 2026 BayLibre SAS
+# SPDX-License-Identifier: Apache-2.0
+
+config WDT_AMLOGIC
+	bool "Amlogic watchdog driver"
+	default y
+	depends on DT_HAS_AMLOGIC_MESON_GXBB_WDT_ENABLED
+	depends on WATCHDOG
+	select HAS_WDT_DISABLE_AT_BOOT
+	select HAS_WDT_NO_CALLBACKS
+	help
+	  Watchdog of the Amlogic GX and G12 SoCs, resetting the SoC.
