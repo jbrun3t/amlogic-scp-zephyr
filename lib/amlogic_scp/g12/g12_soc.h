@@ -12,8 +12,6 @@
 #include <stdint.h>
 
 struct g12_soc_data {
-	/* DMC_CHAN_STS once every DMC port is idle */
-	uint32_t dmc_chan_idle;
 	/* AO_CHIP_REV of a revision B chip */
 	uint32_t chip_rev_b;
 	/* The BootROM's package byte has its nibbles swapped */

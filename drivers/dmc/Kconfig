@@ -1,0 +1,32 @@
+# Copyright (c) 2026 BayLibre SAS
+# SPDX-License-Identifier: Apache-2.0
+
+menuconfig DMC
+	bool "DRAM controller drivers"
+	help
+	  Drivers that put the DRAM in self-refresh for system suspend and bring it back, for the
+	  system control processor.
+
+if DMC
+
+config DMC_INIT_PRIORITY
+	int "DRAM controller driver init priority"
+	default KERNEL_INIT_PRIORITY_DEVICE
+	help
+	  Initialization priority of the DRAM controller drivers.
+
+config DMC_AMLOGIC_G12A
+	bool "Amlogic G12A DRAM controller driver"
+	default y
+	depends on DT_HAS_AMLOGIC_G12A_DMC_ENABLED || DT_HAS_AMLOGIC_G12B_DMC_ENABLED
+	help
+	  DRAM self-refresh through the DMC of the Amlogic G12A, G12B and SM1.
+
+config DMC_AMLOGIC_GXL
+	bool "Amlogic GXL DRAM controller driver"
+	default y
+	depends on DT_HAS_AMLOGIC_GXL_DMC_ENABLED
+	help
+	  DRAM self-refresh through the DMC of the Amlogic GXL.
+
+endif # DMC

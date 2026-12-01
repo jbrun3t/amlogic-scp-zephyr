@@ -12,15 +12,18 @@
 #include <stdint.h>
 #include <zephyr/devicetree.h>
 #include <zephyr/drivers/ap_power.h>
+#include <zephyr/drivers/dmc.h>
 #include <zephyr/toolchain.h>
 
-#include <aml_power.h>
 #include <aml_soc.h>
 #include <soc.h>
 
 /* The AP power controller, and its number of clusters */
 #define SCP_AP_POWER DEVICE_DT_GET(DT_NODELABEL(ap_power))
 #define SCP_MAX_CLUSTERS DT_PROP_LEN(DT_NODELABEL(ap_power), amlogic_cluster_cpus)
+/* The DRAM controller, absent on GXBB, which has no DRAM self-refresh */
+#define SCP_HAS_DMC DT_NODE_HAS_STATUS_OKAY(DT_NODELABEL(dmc))
+#define SCP_DMC DEVICE_DT_GET_OR_NULL(DT_NODELABEL(dmc))
 
 /* The board's amlogic,scp-standby node */
 #define STANDBY_NODE DT_COMPAT_GET_ANY_STATUS_OKAY(amlogic_scp_standby)

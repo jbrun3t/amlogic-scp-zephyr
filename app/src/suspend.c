@@ -2,6 +2,7 @@
  * Copyright (c) 2026 BayLibre SAS
  * SPDX-License-Identifier: Apache-2.0
  */
+#include <errno.h>
 #include <zephyr/device.h>
 #include <zephyr/drivers/clock_control.h>
 #include <zephyr/kernel.h>
@@ -90,7 +91,7 @@ void scp_sys_suspend(unsigned int cluster, unsigned int cpu)
 	for (unsigned int cl = 0; cl < clusters; cl++) {
 		scp_board_cpu_supply(cl, false);
 	}
-	ret = aml_dram_suspend();
+	ret = SCP_HAS_DMC ? dmc_suspend(SCP_DMC) : -ENOTSUP;
 	if (ret) {
 		printk("scp: suspend: dram self-refresh failed: %d, wake\n", ret);
 		goto wake_plls;
@@ -104,7 +105,7 @@ void scp_sys_suspend(unsigned int cluster, unsigned int cpu)
 		sys_reboot(SYS_REBOOT_COLD);
 	}
 	printk("scp: wake: %s\n", wake);
-	if (aml_dram_resume()) {
+	if (!SCP_HAS_DMC || dmc_resume(SCP_DMC) != 0) {
 		printk("scp: resume: dram failed, reset\n");
 		sys_reboot(SYS_REBOOT_COLD);
 	}

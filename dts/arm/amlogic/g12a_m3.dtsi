@@ -17,5 +17,11 @@
 			reg-names = "pwr", "reset", "cpu", "warm", "cluster_reset";
 			amlogic,cluster-cpus = <4>;
 		};
+
+		dmc: memory-controller@ff638000 {
+			compatible = "amlogic,g12a-dmc";
+			reg = <0xff638000 0x658>, <0xff63936c 4>;
+			reg-names = "dmc", "apb_sec";
+		};
 	};
 };

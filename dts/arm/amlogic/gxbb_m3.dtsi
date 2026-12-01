@@ -104,6 +104,13 @@
 			reg-names = "pwr", "reset", "cpu", "warm", "psci_mailbox";
 			amlogic,cluster-cpus = <4>;
 		};
+
+		/*
+		 * No DRAM controller node: DRAM self-refresh is not offered on GXBB. Amlogic's GXBB
+		 * BL30 does not stop at self-refresh: it saves the PCTL and PUB state of both
+		 * channels, powers the DDR PHY and PLL down (0x10001d4c) and retrains the PUB at
+		 * resume (0x1000127c); that sequence is not reproduced.
+		 */
 	};
 };
 

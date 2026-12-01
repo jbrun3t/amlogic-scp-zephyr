@@ -1,0 +1,19 @@
+# Copyright (c) 2026 BayLibre SAS
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  DRAM controller of the Amlogic G12B, as the system control processor drives it for
+  system suspend. reg-names:
+  - "dmc": the DMC registers, DMC_REQ_CTRL to DMC_DRAM_STAT;
+  - "apb_sec": DDR_APB_SEC_CTRL.
+
+compatible: "amlogic,g12b-dmc"
+
+include: base.yaml
+
+properties:
+  reg:
+    required: true
+
+  reg-names:
+    required: true

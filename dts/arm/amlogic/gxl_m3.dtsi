@@ -87,6 +87,12 @@
 			reg-names = "pwr", "reset", "cpu", "warm";
 			amlogic,cluster-cpus = <4>;
 		};
+
+		dmc: memory-controller@c8838000 {
+			compatible = "amlogic,gxl-dmc";
+			reg = <0xc8838000 4>, <0xc8839000 0x124>;
+			reg-names = "dmc", "dram";
+		};
 	};
 };
 

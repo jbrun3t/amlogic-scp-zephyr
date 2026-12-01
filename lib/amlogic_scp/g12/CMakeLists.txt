@@ -2,7 +2,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
 zephyr_library_sources(
-  dram.c
   jtag.c
   soc_info.c
 )

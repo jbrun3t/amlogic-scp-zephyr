@@ -1,0 +1,19 @@
+# Copyright (c) 2026 BayLibre SAS
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  DRAM controller of the Amlogic GXL, as the system control processor drives it for system
+  suspend (S905X datasheet, DMC and PCTL registers). reg-names:
+  - "dmc": DMC_REQ_CTRL;
+  - "dram": DMC_DRAM_SCFG to DMC_DRAM_STAT.
+
+compatible: "amlogic,gxl-dmc"
+
+include: base.yaml
+
+properties:
+  reg:
+    required: true
+
+  reg-names:
+    required: true
