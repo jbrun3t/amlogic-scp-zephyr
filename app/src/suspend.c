@@ -30,7 +30,12 @@ static const struct clock bus_clocks[] = CLOCKS(bus_clocks);
 static void clocks_off(const struct clock *clocks, size_t n)
 {
 	for (size_t i = 0; i < n; i++) {
-		clock_control_off(clocks[i].dev, clocks[i].id);
+		int ret = clock_control_off(clocks[i].dev, clocks[i].id);
+
+		if (ret != 0) {
+			printk("scp: suspend: clock %u off: %d\n", (unsigned int)(uintptr_t)clocks[i].id,
+			       ret);
+		}
 	}
 }
 
