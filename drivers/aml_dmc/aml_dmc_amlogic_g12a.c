@@ -19,7 +19,7 @@
  */
 #include <errno.h>
 #include <zephyr/device.h>
-#include <zephyr/drivers/dmc.h>
+#include <zephyr/drivers/aml_dmc.h>
 #include <zephyr/kernel.h>
 #include <zephyr/sys/printk.h>
 #include <zephyr/sys/sys_io.h>
@@ -40,26 +40,26 @@
 
 #define DMC_TIMEOUT_US			100000
 
-struct dmc_g12a_config {
+struct aml_dmc_g12a_config {
 	mm_reg_t dmc;
 	mm_reg_t apb_sec;
 	/* DMC_CHAN_STS once every DMC port is idle */
 	uint32_t chan_idle;
 };
 
-struct dmc_g12a_data {
+struct aml_dmc_g12a_data {
 	uint32_t apb_sec_ctrl;
 };
 
-static uint32_t dram_state(const struct dmc_g12a_config *cfg)
+static uint32_t dram_state(const struct aml_dmc_g12a_config *cfg)
 {
 	return FIELD_GET(DMC_DRAM_STAT_DRAM, sys_read32(cfg->dmc + DMC_DRAM_STAT));
 }
 
 static int dram_go(const struct device *dev)
 {
-	const struct dmc_g12a_config *cfg = dev->config;
-	struct dmc_g12a_data *data = dev->data;
+	const struct aml_dmc_g12a_config *cfg = dev->config;
+	struct aml_dmc_g12a_data *data = dev->data;
 
 	sys_write32(DMC_DRAM_SCFG_GO, cfg->dmc + DMC_DRAM_SCFG);
 	if (!WAIT_FOR(dram_state(cfg) == DMC_DRAM_STAT_ACCESS, DMC_TIMEOUT_US, k_busy_wait(1))) {
@@ -72,10 +72,10 @@ static int dram_go(const struct device *dev)
 	return 0;
 }
 
-static int dmc_g12a_suspend(const struct device *dev)
+static int aml_dmc_g12a_suspend(const struct device *dev)
 {
-	const struct dmc_g12a_config *cfg = dev->config;
-	struct dmc_g12a_data *data = dev->data;
+	const struct aml_dmc_g12a_config *cfg = dev->config;
+	struct aml_dmc_g12a_data *data = dev->data;
 
 	if (!WAIT_FOR(sys_read32(cfg->dmc + DMC_CHAN_STS) == cfg->chan_idle, DMC_TIMEOUT_US,
 		      k_busy_wait(10))) {
@@ -96,25 +96,25 @@ static int dmc_g12a_suspend(const struct device *dev)
 	return 0;
 }
 
-static int dmc_g12a_resume(const struct device *dev)
+static int aml_dmc_g12a_resume(const struct device *dev)
 {
 	return dram_go(dev);
 }
 
-static DEVICE_API(dmc, dmc_g12a_api) = {
-	.suspend = dmc_g12a_suspend,
-	.resume = dmc_g12a_resume,
+static DEVICE_API(aml_dmc,aml_dmc_g12a_api) = {
+	.suspend = aml_dmc_g12a_suspend,
+	.resume = aml_dmc_g12a_resume,
 };
 
-#define DMC_G12A_DEFINE(node, idle)                                                                \
-	static const struct dmc_g12a_config dmc_g12a_config_##node = {                             \
+#define AML_DMC_G12A_DEFINE(node, idle)                                                            \
+	static const struct aml_dmc_g12a_config aml_dmc_g12a_config_##node = {                     \
 		.dmc = DT_REG_ADDR_BY_NAME(node, dmc),                                             \
 		.apb_sec = DT_REG_ADDR_BY_NAME(node, apb_sec),                                     \
 		.chan_idle = idle,                                                                 \
 	};                                                                                         \
-	static struct dmc_g12a_data dmc_g12a_data_##node;                                          \
-	DEVICE_DT_DEFINE(node, NULL, NULL, &dmc_g12a_data_##node, &dmc_g12a_config_##node,         \
-			 PRE_KERNEL_1, CONFIG_DMC_INIT_PRIORITY, &dmc_g12a_api);
+	static struct aml_dmc_g12a_data aml_dmc_g12a_data_##node;                                  \
+	DEVICE_DT_DEFINE(node, NULL, NULL, &aml_dmc_g12a_data_##node, &aml_dmc_g12a_config_##node, \
+			 PRE_KERNEL_1, CONFIG_AML_DMC_INIT_PRIORITY, &aml_dmc_g12a_api);
 
-DT_FOREACH_STATUS_OKAY_VARGS(amlogic_g12a_dmc, DMC_G12A_DEFINE, 0x0fffffff)
-DT_FOREACH_STATUS_OKAY_VARGS(amlogic_g12b_dmc, DMC_G12A_DEFINE, 0xffffffff)
+DT_FOREACH_STATUS_OKAY_VARGS(amlogic_g12a_dmc, AML_DMC_G12A_DEFINE, 0x0fffffff)
+DT_FOREACH_STATUS_OKAY_VARGS(amlogic_g12b_dmc, AML_DMC_G12A_DEFINE, 0xffffffff)

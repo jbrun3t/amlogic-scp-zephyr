@@ -18,7 +18,7 @@
 #include <zephyr/sys/util.h>
 
 #include "aml_io.h"
-#include "ap_power_amlogic.h"
+#include "aml_ap_power_amlogic.h"
 
 /* Cortex-A55 cores of the SM1, in its one cluster */
 #define SM1_CPUS			4
@@ -68,8 +68,8 @@
 #define STATE_TIMEOUT_US		1000
 #define WFI_TIMEOUT_US			100000
 
-struct ap_power_sm1_config {
-	struct ap_power_topology topology;
+struct aml_ap_power_sm1_config {
+	struct aml_ap_power_topology topology;
 	mm_reg_t pwr;
 	mm_reg_t mem_pd2;
 	/* HHI_SYS_CPU_RESET_CNTL */
@@ -95,7 +95,7 @@ static const struct {
 
 static bool valid(const struct device *dev, unsigned int cluster, unsigned int cpu)
 {
-	return cluster == 0U && cpu < ap_power_cluster_cpus(dev, 0);
+	return cluster == 0U && cpu < aml_ap_power_cluster_cpus(dev, 0);
 }
 
 static bool pchan_accepted(mm_reg_t addr, uint32_t mask, uint32_t *status)
@@ -117,7 +117,7 @@ static int pchan_wait(mm_reg_t addr, uint32_t accept, uint32_t deny, uint32_t *s
 /* Request a P-channel power state; on denial or time-out the previous state is requested back. */
 static int pchan_request(const struct device *dev, unsigned int cpu, uint32_t pstate)
 {
-	const struct ap_power_sm1_config *cfg = dev->config;
+	const struct aml_ap_power_sm1_config *cfg = dev->config;
 	unsigned int shift = cpu * 8;
 	uint32_t old = (sys_read32(cfg->cpu + CFG1) & CFG1_PSTATE(cpu)) >> shift;
 	uint32_t st = 0;
@@ -141,27 +141,27 @@ static int pchan_request(const struct device *dev, unsigned int cpu, uint32_t ps
 
 static bool core_on(const struct device *dev, unsigned int cpu)
 {
-	const struct ap_power_sm1_config *cfg = dev->config;
+	const struct aml_ap_power_sm1_config *cfg = dev->config;
 
 	return sys_read32(cfg->cpu + STATUS3(cpu)) & STATUS_ON;
 }
 
 static bool core_idle(const struct device *dev, unsigned int cpu)
 {
-	const struct ap_power_sm1_config *cfg = dev->config;
+	const struct aml_ap_power_sm1_config *cfg = dev->config;
 
 	return !(sys_read32(cfg->cpu + STATUS3(cpu)) & STATUS_STATE);
 }
 
-static bool ap_power_sm1_cpu_powered(const struct device *dev, unsigned int cluster,
-				     unsigned int cpu)
+static bool aml_ap_power_sm1_cpu_powered(const struct device *dev, unsigned int cluster,
+					 unsigned int cpu)
 {
 	return valid(dev, cluster, cpu) && core_on(dev, cpu);
 }
 
-static int ap_power_sm1_cpu_on(const struct device *dev, unsigned int cluster, unsigned int cpu)
+static int aml_ap_power_sm1_cpu_on(const struct device *dev, unsigned int cluster, unsigned int cpu)
 {
-	const struct ap_power_sm1_config *cfg = dev->config;
+	const struct aml_ap_power_sm1_config *cfg = dev->config;
 	unsigned int shift = cpu * 8;
 	uint32_t st = 0;
 	int ret;
@@ -205,7 +205,7 @@ static int ap_power_sm1_cpu_on(const struct device *dev, unsigned int cluster, u
  */
 static void cpu_force_off(const struct device *dev, unsigned int cpu)
 {
-	const struct ap_power_sm1_config *cfg = dev->config;
+	const struct aml_ap_power_sm1_config *cfg = dev->config;
 
 	aml_rmw(cfg->cpu + CFG7, CFG7_CORE_ON(cpu), 0);
 	aml_rmw(cfg->reset, 0, BIT(cpu));
@@ -219,9 +219,10 @@ static void cpu_force_off(const struct device *dev, unsigned int cpu)
 	aml_rmw(cfg->warm, GP_CFG7_CORE_ON(cpu), 0);
 }
 
-static int ap_power_sm1_cpu_off(const struct device *dev, unsigned int cluster, unsigned int cpu)
+static int aml_ap_power_sm1_cpu_off(const struct device *dev, unsigned int cluster,
+				    unsigned int cpu)
 {
-	const struct ap_power_sm1_config *cfg = dev->config;
+	const struct aml_ap_power_sm1_config *cfg = dev->config;
 	int ret;
 
 	if (!valid(dev, cluster, cpu)) {
@@ -250,7 +251,7 @@ static int ap_power_sm1_cpu_off(const struct device *dev, unsigned int cluster, 
  */
 static uint32_t dsu_pchan_request(const struct device *dev, uint32_t pstate)
 {
-	const struct ap_power_sm1_config *cfg = dev->config;
+	const struct aml_ap_power_sm1_config *cfg = dev->config;
 	uint32_t old = FIELD_GET(CFG7_DSU_PSTATE, sys_read32(cfg->cpu + CFG7));
 
 	aml_rmw(cfg->cpu + CFG7, CFG7_DSU_PREQ, 0);
@@ -261,7 +262,7 @@ static uint32_t dsu_pchan_request(const struct device *dev, uint32_t pstate)
 
 static int dsu_pchan_ack(const struct device *dev, uint32_t old)
 {
-	const struct ap_power_sm1_config *cfg = dev->config;
+	const struct aml_ap_power_sm1_config *cfg = dev->config;
 	uint32_t st = 0;
 	int ret;
 
@@ -282,9 +283,9 @@ static int dsu_pchan_ack(const struct device *dev, uint32_t old)
 	return ret;
 }
 
-static int ap_power_sm1_cluster_off(const struct device *dev, unsigned int cluster)
+static int aml_ap_power_sm1_cluster_off(const struct device *dev, unsigned int cluster)
 {
-	const struct ap_power_sm1_config *cfg = dev->config;
+	const struct aml_ap_power_sm1_config *cfg = dev->config;
 	uint32_t old;
 	int ret;
 
@@ -328,9 +329,9 @@ static int ap_power_sm1_cluster_off(const struct device *dev, unsigned int clust
 	return 0;
 }
 
-static int ap_power_sm1_cluster_on(const struct device *dev, unsigned int cluster)
+static int aml_ap_power_sm1_cluster_on(const struct device *dev, unsigned int cluster)
 {
-	const struct ap_power_sm1_config *cfg = dev->config;
+	const struct aml_ap_power_sm1_config *cfg = dev->config;
 	uint32_t old;
 
 	if (cluster != 0U) {
@@ -351,18 +352,18 @@ static int ap_power_sm1_cluster_on(const struct device *dev, unsigned int cluste
 	return dsu_pchan_ack(dev, old);
 }
 
-static int ap_power_sm1_cpu_restart(const struct device *dev, unsigned int cluster,
-				    unsigned int cpu)
+static int aml_ap_power_sm1_cpu_restart(const struct device *dev, unsigned int cluster,
+					unsigned int cpu)
 {
 	if (!valid(dev, cluster, cpu)) {
 		return -EINVAL;
 	}
 	cpu_force_off(dev, cpu);
 
-	return ap_power_sm1_cpu_on(dev, cluster, cpu);
+	return aml_ap_power_sm1_cpu_on(dev, cluster, cpu);
 }
 
-static void ap_power_sm1_cpus_off(const struct device *dev)
+static void aml_ap_power_sm1_cpus_off(const struct device *dev)
 {
 	/*
 	 * At PSCI SYSTEM_OFF, Linux parks the secondary cores in a WFI loop and BL31 waits in WFI,
@@ -370,29 +371,29 @@ static void ap_power_sm1_cpus_off(const struct device *dev)
 	 */
 	for (unsigned int cpu = 0; cpu < SM1_CPUS; cpu++) {
 		if (!core_on(dev, cpu) ||
-		    (core_idle(dev, cpu) && ap_power_sm1_cpu_off(dev, 0, cpu) == 0)) {
+		    (core_idle(dev, cpu) && aml_ap_power_sm1_cpu_off(dev, 0, cpu) == 0)) {
 			continue;
 		}
 		cpu_force_off(dev, cpu);
 	}
 }
 
-static DEVICE_API(ap_power, ap_power_sm1_api) = {
-	.cpu_on = ap_power_sm1_cpu_on,
-	.cpu_off = ap_power_sm1_cpu_off,
-	.cpu_restart = ap_power_sm1_cpu_restart,
-	.cpu_powered = ap_power_sm1_cpu_powered,
-	.cpus_off = ap_power_sm1_cpus_off,
-	.cluster_off = ap_power_sm1_cluster_off,
-	.cluster_on = ap_power_sm1_cluster_on,
+static DEVICE_API(aml_ap_power,aml_ap_power_sm1_api) = {
+	.cpu_on = aml_ap_power_sm1_cpu_on,
+	.cpu_off = aml_ap_power_sm1_cpu_off,
+	.cpu_restart = aml_ap_power_sm1_cpu_restart,
+	.cpu_powered = aml_ap_power_sm1_cpu_powered,
+	.cpus_off = aml_ap_power_sm1_cpus_off,
+	.cluster_off = aml_ap_power_sm1_cluster_off,
+	.cluster_on = aml_ap_power_sm1_cluster_on,
 };
 
-#define AP_POWER_SM1_DEFINE(inst)                                                                  \
+#define AML_AP_POWER_SM1_DEFINE(inst)                                                              \
 	BUILD_ASSERT(DT_INST_PROP_LEN(inst, amlogic_cluster_cpus) == 1 &&                          \
 		     DT_INST_PROP_BY_IDX(inst, amlogic_cluster_cpus, 0) == SM1_CPUS,               \
 		     "one cluster of four cores");                                                 \
-	static const struct ap_power_sm1_config ap_power_sm1_config_##inst = {                     \
-		.topology = AP_POWER_AMLOGIC_TOPOLOGY(inst),                                       \
+	static const struct aml_ap_power_sm1_config aml_ap_power_sm1_config_##inst = {             \
+		.topology = AML_AP_POWER_AMLOGIC_TOPOLOGY(inst),                                   \
 		.pwr = DT_INST_REG_ADDR_BY_NAME(inst, pwr),                                        \
 		.mem_pd2 = DT_INST_REG_ADDR_BY_NAME(inst, mem_pd2),                                \
 		.reset = DT_INST_REG_ADDR_BY_NAME(inst, reset),                                    \
@@ -400,7 +401,8 @@ static DEVICE_API(ap_power, ap_power_sm1_api) = {
 		.warm = DT_INST_REG_ADDR_BY_NAME(inst, warm),                                      \
 		.dsu_reset = DT_INST_REG_ADDR_BY_NAME(inst, cluster_reset),                        \
 	};                                                                                         \
-	DEVICE_DT_INST_DEFINE(inst, NULL, NULL, NULL, &ap_power_sm1_config_##inst, PRE_KERNEL_1,   \
-			      CONFIG_AP_POWER_INIT_PRIORITY, &ap_power_sm1_api);
+	DEVICE_DT_INST_DEFINE(inst, NULL, NULL, NULL, &aml_ap_power_sm1_config_##inst,             \
+			      PRE_KERNEL_1, CONFIG_AML_AP_POWER_INIT_PRIORITY,                     \
+			      &aml_ap_power_sm1_api);
 
-DT_INST_FOREACH_STATUS_OKAY(AP_POWER_SM1_DEFINE)
+DT_INST_FOREACH_STATUS_OKAY(AML_AP_POWER_SM1_DEFINE)

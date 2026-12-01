@@ -14,4 +14,4 @@ description: |
 
 compatible: "amlogic,sm1-ap-power"
 
-include: amlogic-ap-power.yaml
+include: aml-ap-power.yaml

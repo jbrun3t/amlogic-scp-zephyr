@@ -21,7 +21,7 @@
 #include <zephyr/sys/util.h>
 
 #include "aml_io.h"
-#include "ap_power_amlogic.h"
+#include "aml_ap_power_amlogic.h"
 
 #define CLUSTERS		2
 
@@ -68,8 +68,8 @@ static const struct cluster {
 	},
 };
 
-struct ap_power_g12b_config {
-	struct ap_power_topology topology;
+struct aml_ap_power_g12b_config {
+	struct aml_ap_power_topology topology;
 	/* by cluster: AO power, HHI_SYS_CPU(B)_RESET_CNTL, CPU configuration and status */
 	mm_reg_t pwr[CLUSTERS];
 	mm_reg_t reset[CLUSTERS];
@@ -82,12 +82,12 @@ struct ap_power_g12b_config {
 
 static bool valid(const struct device *dev, unsigned int cluster, unsigned int cpu)
 {
-	return cluster < CLUSTERS && cpu < ap_power_cluster_cpus(dev, cluster);
+	return cluster < CLUSTERS && cpu < aml_ap_power_cluster_cpus(dev, cluster);
 }
 
 static bool cluster_powered(const struct device *dev, unsigned int cl)
 {
-	const struct ap_power_g12b_config *cfg = dev->config;
+	const struct aml_ap_power_g12b_config *cfg = dev->config;
 	const struct cluster *c = &clusters[cl];
 
 	return (sys_read32(cfg->cluster_reset) & c->reset_n_mask) == c->reset_n_mask &&
@@ -96,29 +96,30 @@ static bool cluster_powered(const struct device *dev, unsigned int cl)
 
 static bool core_powered(const struct device *dev, unsigned int cl, unsigned int cpu)
 {
-	const struct ap_power_g12b_config *cfg = dev->config;
+	const struct aml_ap_power_g12b_config *cfg = dev->config;
 
 	return (sys_read32(cfg->cpu[cl] + STATUS4) & BIT(cpu)) != 0U;
 }
 
 static bool core_wfi(const struct device *dev, unsigned int cl, unsigned int cpu)
 {
-	const struct ap_power_g12b_config *cfg = dev->config;
+	const struct aml_ap_power_g12b_config *cfg = dev->config;
 
 	return (sys_read32(cfg->cpu[cl] + STATUS0) & STATUS0_WFI(cpu)) != 0U;
 }
 
-static bool ap_power_g12b_cpu_powered(const struct device *dev, unsigned int cluster,
-				      unsigned int cpu)
+static bool aml_ap_power_g12b_cpu_powered(const struct device *dev, unsigned int cluster,
+					  unsigned int cpu)
 {
 	return valid(dev, cluster, cpu) && core_powered(dev, cluster, cpu);
 }
 
-static int ap_power_g12b_cluster_on(const struct device *dev, unsigned int cluster);
+static int aml_ap_power_g12b_cluster_on(const struct device *dev, unsigned int cluster);
 
-static int ap_power_g12b_cpu_on(const struct device *dev, unsigned int cluster, unsigned int cpu)
+static int aml_ap_power_g12b_cpu_on(const struct device *dev, unsigned int cluster,
+				    unsigned int cpu)
 {
-	const struct ap_power_g12b_config *cfg = dev->config;
+	const struct aml_ap_power_g12b_config *cfg = dev->config;
 	const struct cluster *c;
 	mm_reg_t pwr;
 	uint32_t ack;
@@ -131,7 +132,7 @@ static int ap_power_g12b_cpu_on(const struct device *dev, unsigned int cluster, 
 	pwr = cfg->pwr[cluster];
 	/* a cluster nothing has used yet is off: Amlogic's BL30 powers it with its first core */
 	if (!cluster_powered(dev, cluster)) {
-		ret = ap_power_g12b_cluster_on(dev, cluster);
+		ret = aml_ap_power_g12b_cluster_on(dev, cluster);
 		if (ret != 0) {
 			return ret;
 		}
@@ -168,7 +169,7 @@ static int ap_power_g12b_cpu_on(const struct device *dev, unsigned int cluster, 
 
 static void core_force_off(const struct device *dev, unsigned int cluster, unsigned int cpu)
 {
-	const struct ap_power_g12b_config *cfg = dev->config;
+	const struct aml_ap_power_g12b_config *cfg = dev->config;
 	const struct cluster *c = &clusters[cluster];
 	mm_reg_t pwr = cfg->pwr[cluster];
 
@@ -185,9 +186,10 @@ static void core_force_off(const struct device *dev, unsigned int cluster, unsig
 	aml_rmw(cfg->warm, BIT(c->gp_cfg7_shift + cpu), 0);
 }
 
-static int ap_power_g12b_cpu_off(const struct device *dev, unsigned int cluster, unsigned int cpu)
+static int aml_ap_power_g12b_cpu_off(const struct device *dev, unsigned int cluster,
+				     unsigned int cpu)
 {
-	const struct ap_power_g12b_config *cfg = dev->config;
+	const struct aml_ap_power_g12b_config *cfg = dev->config;
 
 	if (!valid(dev, cluster, cpu)) {
 		return -EINVAL;
@@ -202,25 +204,25 @@ static int ap_power_g12b_cpu_off(const struct device *dev, unsigned int cluster,
 	return 0;
 }
 
-static int ap_power_g12b_cpu_restart(const struct device *dev, unsigned int cluster,
-				     unsigned int cpu)
+static int aml_ap_power_g12b_cpu_restart(const struct device *dev, unsigned int cluster,
+					 unsigned int cpu)
 {
 	if (!valid(dev, cluster, cpu)) {
 		return -EINVAL;
 	}
 	core_force_off(dev, cluster, cpu);
 
-	return ap_power_g12b_cpu_on(dev, cluster, cpu);
+	return aml_ap_power_g12b_cpu_on(dev, cluster, cpu);
 }
 
 /*
  * At PSCI SYSTEM_OFF the cores are parked in WFI without preparing for power-down: their state
  * is lost anyway.
  */
-static void ap_power_g12b_cpus_off(const struct device *dev)
+static void aml_ap_power_g12b_cpus_off(const struct device *dev)
 {
 	for (unsigned int cl = 0; cl < CLUSTERS; cl++) {
-		for (unsigned int cpu = 0; cpu < ap_power_cluster_cpus(dev, cl); cpu++) {
+		for (unsigned int cpu = 0; cpu < aml_ap_power_cluster_cpus(dev, cl); cpu++) {
 			if (core_powered(dev, cl, cpu)) {
 				core_force_off(dev, cl, cpu);
 			}
@@ -228,9 +230,9 @@ static void ap_power_g12b_cpus_off(const struct device *dev)
 	}
 }
 
-static int ap_power_g12b_cluster_off(const struct device *dev, unsigned int cluster)
+static int aml_ap_power_g12b_cluster_off(const struct device *dev, unsigned int cluster)
 {
-	const struct ap_power_g12b_config *cfg = dev->config;
+	const struct aml_ap_power_g12b_config *cfg = dev->config;
 	const struct cluster *c;
 
 	if (!valid(dev, cluster, 0)) {
@@ -238,7 +240,7 @@ static int ap_power_g12b_cluster_off(const struct device *dev, unsigned int clus
 	}
 	c = &clusters[cluster];
 	if ((sys_read32(cfg->cpu[cluster] + STATUS4) &
-	     GENMASK(ap_power_cluster_cpus(dev, cluster) - 1U, 0)) != 0U) {
+	     GENMASK(aml_ap_power_cluster_cpus(dev, cluster) - 1U, 0)) != 0U) {
 		printk("scp: cluster%u off: a cpu is on (status4 0x%08x)\n", cluster,
 		       sys_read32(cfg->cpu[cluster] + STATUS4));
 		return -EBUSY;
@@ -261,9 +263,9 @@ static int ap_power_g12b_cluster_off(const struct device *dev, unsigned int clus
 	return 0;
 }
 
-static int ap_power_g12b_cluster_on(const struct device *dev, unsigned int cluster)
+static int aml_ap_power_g12b_cluster_on(const struct device *dev, unsigned int cluster)
 {
-	const struct ap_power_g12b_config *cfg = dev->config;
+	const struct aml_ap_power_g12b_config *cfg = dev->config;
 	const struct cluster *c;
 
 	if (!valid(dev, cluster, 0)) {
@@ -288,20 +290,20 @@ static int ap_power_g12b_cluster_on(const struct device *dev, unsigned int clust
 	return 0;
 }
 
-static DEVICE_API(ap_power, ap_power_g12b_api) = {
-	.cpu_on = ap_power_g12b_cpu_on,
-	.cpu_off = ap_power_g12b_cpu_off,
-	.cpu_restart = ap_power_g12b_cpu_restart,
-	.cpu_powered = ap_power_g12b_cpu_powered,
-	.cpus_off = ap_power_g12b_cpus_off,
-	.cluster_off = ap_power_g12b_cluster_off,
-	.cluster_on = ap_power_g12b_cluster_on,
+static DEVICE_API(aml_ap_power,aml_ap_power_g12b_api) = {
+	.cpu_on = aml_ap_power_g12b_cpu_on,
+	.cpu_off = aml_ap_power_g12b_cpu_off,
+	.cpu_restart = aml_ap_power_g12b_cpu_restart,
+	.cpu_powered = aml_ap_power_g12b_cpu_powered,
+	.cpus_off = aml_ap_power_g12b_cpus_off,
+	.cluster_off = aml_ap_power_g12b_cluster_off,
+	.cluster_on = aml_ap_power_g12b_cluster_on,
 };
 
-#define AP_POWER_G12B_DEFINE(inst)                                                                 \
+#define AML_AP_POWER_G12B_DEFINE(inst)                                                             \
 	BUILD_ASSERT(DT_INST_PROP_LEN(inst, amlogic_cluster_cpus) == CLUSTERS, "two clusters");    \
-	static const struct ap_power_g12b_config ap_power_g12b_config_##inst = {                   \
-		.topology = AP_POWER_AMLOGIC_TOPOLOGY(inst),                                       \
+	static const struct aml_ap_power_g12b_config aml_ap_power_g12b_config_##inst = {           \
+		.topology = AML_AP_POWER_AMLOGIC_TOPOLOGY(inst),                                   \
 		.pwr = { DT_INST_REG_ADDR_BY_NAME(inst, pwr0),                                     \
 			 DT_INST_REG_ADDR_BY_NAME(inst, pwr1) },                                   \
 		.reset = { DT_INST_REG_ADDR_BY_NAME(inst, reset0),                                 \
@@ -311,7 +313,8 @@ static DEVICE_API(ap_power, ap_power_g12b_api) = {
 		.warm = DT_INST_REG_ADDR_BY_NAME(inst, warm),                                      \
 		.cluster_reset = DT_INST_REG_ADDR_BY_NAME(inst, cluster_reset),                    \
 	};                                                                                         \
-	DEVICE_DT_INST_DEFINE(inst, NULL, NULL, NULL, &ap_power_g12b_config_##inst, PRE_KERNEL_1,  \
-			      CONFIG_AP_POWER_INIT_PRIORITY, &ap_power_g12b_api);
+	DEVICE_DT_INST_DEFINE(inst, NULL, NULL, NULL, &aml_ap_power_g12b_config_##inst,            \
+			      PRE_KERNEL_1, CONFIG_AML_AP_POWER_INIT_PRIORITY,                     \
+			      &aml_ap_power_g12b_api);
 
-DT_INST_FOREACH_STATUS_OKAY(AP_POWER_G12B_DEFINE)
+DT_INST_FOREACH_STATUS_OKAY(AML_AP_POWER_G12B_DEFINE)

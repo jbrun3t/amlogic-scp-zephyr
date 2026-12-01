@@ -27,7 +27,7 @@
 #include <soc.h>
 
 #include "aml_io.h"
-#include "ap_power_amlogic_gx.h"
+#include "aml_ap_power_amlogic_gx.h"
 
 /* AO_RTI_PWR_SYS_CPU_* (pwr) */
 #define CNTL0				0x00
@@ -48,24 +48,24 @@
 
 static bool valid(const struct device *dev, unsigned int cluster, unsigned int cpu)
 {
-	return cluster == 0U && cpu < ap_power_cluster_cpus(dev, 0);
+	return cluster == 0U && cpu < aml_ap_power_cluster_cpus(dev, 0);
 }
 
 static bool core_on(const struct device *dev, unsigned int cpu)
 {
-	const struct ap_power_gx_config *cfg = dev->config;
+	const struct aml_ap_power_gx_config *cfg = dev->config;
 
 	return (sys_read32(cfg->pwr + CNTL1) & CNTL1_SWITCH(cpu)) == 0U;
 }
 
-bool ap_power_gx_cpu_powered(const struct device *dev, unsigned int cluster, unsigned int cpu)
+bool aml_ap_power_gx_cpu_powered(const struct device *dev, unsigned int cluster, unsigned int cpu)
 {
 	return valid(dev, cluster, cpu) && core_on(dev, cpu);
 }
 
-int ap_power_gx_cpu_on(const struct device *dev, unsigned int cluster, unsigned int cpu)
+int aml_ap_power_gx_cpu_on(const struct device *dev, unsigned int cluster, unsigned int cpu)
 {
-	const struct ap_power_gx_config *cfg = dev->config;
+	const struct aml_ap_power_gx_config *cfg = dev->config;
 
 	if (!valid(dev, cluster, cpu)) {
 		return -EINVAL;
@@ -95,7 +95,7 @@ int ap_power_gx_cpu_on(const struct device *dev, unsigned int cluster, unsigned 
 
 static void core_force_off(const struct device *dev, unsigned int cpu)
 {
-	const struct ap_power_gx_config *cfg = dev->config;
+	const struct aml_ap_power_gx_config *cfg = dev->config;
 
 	aml_rmw(cfg->cpu + CFG7, CFG7_CORE_ON(cpu), 0);
 	aml_rmw(cfg->pwr + CNTL0, 0, BIT(cpu));
@@ -109,9 +109,9 @@ static void core_force_off(const struct device *dev, unsigned int cpu)
 	aml_rmw(cfg->warm, GP_CFG7_WARM(cpu), 0);
 }
 
-int ap_power_gx_cpu_off(const struct device *dev, unsigned int cluster, unsigned int cpu)
+int aml_ap_power_gx_cpu_off(const struct device *dev, unsigned int cluster, unsigned int cpu)
 {
-	const struct ap_power_gx_config *cfg = dev->config;
+	const struct aml_ap_power_gx_config *cfg = dev->config;
 	int ret;
 
 	if (!valid(dev, cluster, cpu)) {
@@ -126,37 +126,37 @@ int ap_power_gx_cpu_off(const struct device *dev, unsigned int cluster, unsigned
 	return 0;
 }
 
-int ap_power_gx_cpu_restart(const struct device *dev, unsigned int cluster, unsigned int cpu)
+int aml_ap_power_gx_cpu_restart(const struct device *dev, unsigned int cluster, unsigned int cpu)
 {
 	if (!valid(dev, cluster, cpu)) {
 		return -EINVAL;
 	}
 	core_force_off(dev, cpu);
 
-	return ap_power_gx_cpu_on(dev, cluster, cpu);
+	return aml_ap_power_gx_cpu_on(dev, cluster, cpu);
 }
 
 /*
  * At PSCI SYSTEM_OFF the cores are parked in WFI without preparing for power-down: their state
  * is lost anyway. CPU0, which BL31 never powers down, goes too.
  */
-void ap_power_gx_cpus_off(const struct device *dev)
+void aml_ap_power_gx_cpus_off(const struct device *dev)
 {
-	for (unsigned int cpu = 0; cpu < ap_power_cluster_cpus(dev, 0); cpu++) {
+	for (unsigned int cpu = 0; cpu < aml_ap_power_cluster_cpus(dev, 0); cpu++) {
 		if (core_on(dev, cpu)) {
 			core_force_off(dev, cpu);
 		}
 	}
 }
 
-int ap_power_gx_cluster_off(const struct device *dev, unsigned int cluster)
+int aml_ap_power_gx_cluster_off(const struct device *dev, unsigned int cluster)
 {
 	ARG_UNUSED(dev);
 
 	return cluster == 0U ? 0 : -EINVAL;
 }
 
-int ap_power_gx_cluster_on(const struct device *dev, unsigned int cluster)
+int aml_ap_power_gx_cluster_on(const struct device *dev, unsigned int cluster)
 {
 	ARG_UNUSED(dev);
 
@@ -176,9 +176,9 @@ static void timer_e_delay_us(uint32_t us)
  * Give CPU0 power back, held in reset, for the BootROM after a watchdog reset: the core power
  * controls are AO registers, which that reset leaves as they are.
  */
-void ap_power_gx_boot_cpu_prepare(const struct device *dev)
+void aml_ap_power_gx_boot_cpu_prepare(const struct device *dev)
 {
-	const struct ap_power_gx_config *cfg = dev->config;
+	const struct aml_ap_power_gx_config *cfg = dev->config;
 
 	aml_rmw(cfg->reset, 0, BIT(0));
 	aml_rmw(cfg->pwr + CNTL1, CNTL1_SWITCH(0), 0);

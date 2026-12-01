@@ -10,7 +10,7 @@
 
 #include <errno.h>
 #include <zephyr/device.h>
-#include <zephyr/drivers/dmc.h>
+#include <zephyr/drivers/aml_dmc.h>
 #include <zephyr/kernel.h>
 #include <zephyr/sys/printk.h>
 #include <zephyr/sys/sys_io.h>
@@ -30,24 +30,24 @@
 
 #define DMC_TIMEOUT_US		100000
 
-struct dmc_gxl_config {
+struct aml_dmc_gxl_config {
 	mm_reg_t dmc;
 	mm_reg_t dram;
 };
 
-struct dmc_gxl_data {
+struct aml_dmc_gxl_data {
 	uint32_t req_ctrl;
 };
 
-static uint32_t dram_state(const struct dmc_gxl_config *cfg)
+static uint32_t dram_state(const struct aml_dmc_gxl_config *cfg)
 {
 	return FIELD_GET(STAT_STATE, sys_read32(cfg->dram + DMC_DRAM_STAT));
 }
 
 static int dram_wakeup(const struct device *dev)
 {
-	const struct dmc_gxl_config *cfg = dev->config;
-	struct dmc_gxl_data *data = dev->data;
+	const struct aml_dmc_gxl_config *cfg = dev->config;
+	struct aml_dmc_gxl_data *data = dev->data;
 
 	sys_write32(SCTL_WAKEUP, cfg->dram + DMC_DRAM_SCTL);
 	if (!WAIT_FOR(dram_state(cfg) == STATE_ACCESS, DMC_TIMEOUT_US, k_busy_wait(1))) {
@@ -59,10 +59,10 @@ static int dram_wakeup(const struct device *dev)
 	return 0;
 }
 
-static int dmc_gxl_suspend(const struct device *dev)
+static int aml_dmc_gxl_suspend(const struct device *dev)
 {
-	const struct dmc_gxl_config *cfg = dev->config;
-	struct dmc_gxl_data *data = dev->data;
+	const struct aml_dmc_gxl_config *cfg = dev->config;
+	struct aml_dmc_gxl_data *data = dev->data;
 
 	data->req_ctrl = sys_read32(cfg->dmc + DMC_REQ_CTRL);
 	sys_write32(0, cfg->dmc + DMC_REQ_CTRL);
@@ -83,23 +83,24 @@ static int dmc_gxl_suspend(const struct device *dev)
 	return 0;
 }
 
-static int dmc_gxl_resume(const struct device *dev)
+static int aml_dmc_gxl_resume(const struct device *dev)
 {
 	return dram_wakeup(dev);
 }
 
-static DEVICE_API(dmc, dmc_gxl_api) = {
-	.suspend = dmc_gxl_suspend,
-	.resume = dmc_gxl_resume,
+static DEVICE_API(aml_dmc,aml_dmc_gxl_api) = {
+	.suspend = aml_dmc_gxl_suspend,
+	.resume = aml_dmc_gxl_resume,
 };
 
-#define DMC_GXL_DEFINE(inst)                                                                       \
-	static const struct dmc_gxl_config dmc_gxl_config_##inst = {                               \
+#define AML_DMC_GXL_DEFINE(inst)                                                                   \
+	static const struct aml_dmc_gxl_config aml_dmc_gxl_config_##inst = {                       \
 		.dmc = DT_INST_REG_ADDR_BY_NAME(inst, dmc),                                        \
 		.dram = DT_INST_REG_ADDR_BY_NAME(inst, dram),                                      \
 	};                                                                                         \
-	static struct dmc_gxl_data dmc_gxl_data_##inst;                                            \
-	DEVICE_DT_INST_DEFINE(inst, NULL, NULL, &dmc_gxl_data_##inst, &dmc_gxl_config_##inst,      \
-			      PRE_KERNEL_1, CONFIG_DMC_INIT_PRIORITY, &dmc_gxl_api);
+	static struct aml_dmc_gxl_data aml_dmc_gxl_data_##inst;                                    \
+	DEVICE_DT_INST_DEFINE(inst, NULL, NULL, &aml_dmc_gxl_data_##inst,                          \
+			      &aml_dmc_gxl_config_##inst, PRE_KERNEL_1,                            \
+			      CONFIG_AML_DMC_INIT_PRIORITY, &aml_dmc_gxl_api);
 
-DT_INST_FOREACH_STATUS_OKAY(DMC_GXL_DEFINE)
+DT_INST_FOREACH_STATUS_OKAY(AML_DMC_GXL_DEFINE)

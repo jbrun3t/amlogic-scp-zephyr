@@ -6,7 +6,7 @@
  * CPU0, powered down in standby, gets its power back first: the BootROM runs on it.
  */
 #include <zephyr/device.h>
-#include <zephyr/drivers/ap_power.h>
+#include <zephyr/drivers/aml_ap_power.h>
 #include <zephyr/kernel.h>
 
 #include "aml_reset.h"
@@ -16,6 +16,6 @@ void sys_arch_reboot(int type)
 {
 	ARG_UNUSED(type);
 
-	(void)ap_power_boot_cpu_prepare(DEVICE_DT_GET(DT_NODELABEL(ap_power)));
+	(void)aml_ap_power_boot_cpu_prepare(DEVICE_DT_GET(DT_NODELABEL(ap_power)));
 	aml_soc_reset();
 }

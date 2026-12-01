@@ -13,4 +13,4 @@ description: |
 
 compatible: "amlogic,g12b-ap-power"
 
-include: amlogic-ap-power.yaml
+include: aml-ap-power.yaml

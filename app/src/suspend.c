@@ -66,21 +66,21 @@ static int clocks_on(const struct clock *clocks, size_t n)
 void scp_sys_suspend(unsigned int cluster, unsigned int cpu)
 {
 	bool down[SCP_MAX_CLUSTERS] = { false };
-	unsigned int clusters = ap_power_num_clusters(SCP_AP_POWER);
+	unsigned int clusters = aml_ap_power_num_clusters(SCP_AML_AP_POWER);
 	const char *wake;
-	int ret = ap_power_cpu_off(SCP_AP_POWER, cluster, cpu);
+	int ret = aml_ap_power_cpu_off(SCP_AML_AP_POWER, cluster, cpu);
 
 	if (ret) {
 		printk("scp: suspend: cpu%u.%u power down failed: %d, restart\n", cluster, cpu,
 		       ret);
-		ret = ap_power_cpu_restart(SCP_AP_POWER, cluster, cpu);
+		ret = aml_ap_power_cpu_restart(SCP_AML_AP_POWER, cluster, cpu);
 		goto out;
 	}
 	clocks_off(cpu_park_clocks, ARRAY_SIZE(cpu_park_clocks));
 	for (unsigned int i = 1; i <= clusters; i++) {
 		unsigned int cl = (cluster + i) % clusters;
 
-		ret = ap_power_cluster_off(SCP_AP_POWER, cl);
+		ret = aml_ap_power_cluster_off(SCP_AML_AP_POWER, cl);
 		if (ret) {
 			printk("scp: suspend: cluster%u power down failed: %d, wake\n", cl, ret);
 			goto wake_clusters;
@@ -91,7 +91,7 @@ void scp_sys_suspend(unsigned int cluster, unsigned int cpu)
 	for (unsigned int cl = 0; cl < clusters; cl++) {
 		scp_board_cpu_supply(cl, false);
 	}
-	ret = SCP_HAS_DMC ? dmc_suspend(SCP_DMC) : -ENOTSUP;
+	ret = SCP_HAS_AML_DMC ? aml_dmc_suspend(SCP_AML_DMC) : -ENOTSUP;
 	if (ret) {
 		printk("scp: suspend: dram self-refresh failed: %d, wake\n", ret);
 		goto wake_plls;
@@ -105,7 +105,7 @@ void scp_sys_suspend(unsigned int cluster, unsigned int cpu)
 		sys_reboot(SYS_REBOOT_COLD);
 	}
 	printk("scp: wake: %s\n", wake);
-	if (!SCP_HAS_DMC || dmc_resume(SCP_DMC) != 0) {
+	if (!SCP_HAS_AML_DMC || aml_dmc_resume(SCP_AML_DMC) != 0) {
 		printk("scp: resume: dram failed, reset\n");
 		sys_reboot(SYS_REBOOT_COLD);
 	}
@@ -119,11 +119,11 @@ wake_plls:
 	}
 wake_clusters:
 	for (unsigned int cl = 0; cl < clusters; cl++) {
-		if (down[cl] && ap_power_cluster_on(SCP_AP_POWER, cl)) {
+		if (down[cl] && aml_ap_power_cluster_on(SCP_AML_AP_POWER, cl)) {
 			printk("scp: resume: cluster%u power up failed\n", cl);
 		}
 	}
-	ret = ap_power_cpu_on(SCP_AP_POWER, cluster, cpu);
+	ret = aml_ap_power_cpu_on(SCP_AML_AP_POWER, cluster, cpu);
 	if (clocks_on(cpu_park_clocks, ARRAY_SIZE(cpu_park_clocks)) != 0) {
 		printk("scp: resume: cpu clock not restored\n");
 	}

@@ -24,7 +24,7 @@
 #include <zephyr/sys/util.h>
 
 #include "aml_io.h"
-#include "ap_power_amlogic.h"
+#include "aml_ap_power_amlogic.h"
 
 /* AO_RTI_PWR_SYS_CPU_* (pwr) */
 #define CNTL0				0x00
@@ -47,8 +47,8 @@
 /* From the acknowledge to the power-down: the core reaches WFI meanwhile */
 #define OFF_DELAY_US			50
 
-struct ap_power_g12a_config {
-	struct ap_power_topology topology;
+struct aml_ap_power_g12a_config {
+	struct aml_ap_power_topology topology;
 	mm_reg_t pwr;
 	/* HHI_SYS_CPU_RESET_CNTL */
 	mm_reg_t reset;
@@ -61,26 +61,27 @@ struct ap_power_g12a_config {
 
 static bool valid(const struct device *dev, unsigned int cluster, unsigned int cpu)
 {
-	return cluster == 0U && cpu < ap_power_cluster_cpus(dev, 0);
+	return cluster == 0U && cpu < aml_ap_power_cluster_cpus(dev, 0);
 }
 
 /* The switch as last set: nothing reports the core's power */
 static bool core_on(const struct device *dev, unsigned int cpu)
 {
-	const struct ap_power_g12a_config *cfg = dev->config;
+	const struct aml_ap_power_g12a_config *cfg = dev->config;
 
 	return (sys_read32(cfg->pwr + CNTL1) & CNTL1_SWITCH(cpu)) == 0U;
 }
 
-static bool ap_power_g12a_cpu_powered(const struct device *dev, unsigned int cluster,
-				      unsigned int cpu)
+static bool aml_ap_power_g12a_cpu_powered(const struct device *dev, unsigned int cluster,
+					  unsigned int cpu)
 {
 	return valid(dev, cluster, cpu) && core_on(dev, cpu);
 }
 
-static int ap_power_g12a_cpu_on(const struct device *dev, unsigned int cluster, unsigned int cpu)
+static int aml_ap_power_g12a_cpu_on(const struct device *dev, unsigned int cluster,
+				    unsigned int cpu)
 {
-	const struct ap_power_g12a_config *cfg = dev->config;
+	const struct aml_ap_power_g12a_config *cfg = dev->config;
 
 	if (!valid(dev, cluster, cpu)) {
 		return -EINVAL;
@@ -101,7 +102,7 @@ static int ap_power_g12a_cpu_on(const struct device *dev, unsigned int cluster, 
 /* Cores 1-3; CPU0 goes down with the cluster */
 static void core_off(const struct device *dev, unsigned int cpu)
 {
-	const struct ap_power_g12a_config *cfg = dev->config;
+	const struct aml_ap_power_g12a_config *cfg = dev->config;
 
 	if (cpu == 0U) {
 		return;
@@ -115,7 +116,8 @@ static void core_off(const struct device *dev, unsigned int cpu)
 	aml_rmw(cfg->warm, GP_CFG7_WARM(cpu), 0);
 }
 
-static int ap_power_g12a_cpu_off(const struct device *dev, unsigned int cluster, unsigned int cpu)
+static int aml_ap_power_g12a_cpu_off(const struct device *dev, unsigned int cluster,
+				     unsigned int cpu)
 {
 	if (!valid(dev, cluster, cpu)) {
 		return -EINVAL;
@@ -126,37 +128,37 @@ static int ap_power_g12a_cpu_off(const struct device *dev, unsigned int cluster,
 	return 0;
 }
 
-static int ap_power_g12a_cpu_restart(const struct device *dev, unsigned int cluster,
-				     unsigned int cpu)
+static int aml_ap_power_g12a_cpu_restart(const struct device *dev, unsigned int cluster,
+					 unsigned int cpu)
 {
 	if (!valid(dev, cluster, cpu)) {
 		return -EINVAL;
 	}
 	core_off(dev, cpu);
 
-	return ap_power_g12a_cpu_on(dev, cluster, cpu);
+	return aml_ap_power_g12a_cpu_on(dev, cluster, cpu);
 }
 
-static int ap_power_g12a_cluster_off(const struct device *dev, unsigned int cluster);
+static int aml_ap_power_g12a_cluster_off(const struct device *dev, unsigned int cluster);
 
 /*
  * At PSCI SYSTEM_OFF the cores are parked in WFI without preparing for power-down: their state
  * is lost anyway. As Amlogic's BL30 powers off (0x10004e76), the cluster goes too, with CPU0.
  */
-static void ap_power_g12a_cpus_off(const struct device *dev)
+static void aml_ap_power_g12a_cpus_off(const struct device *dev)
 {
-	for (unsigned int cpu = 1U; cpu < ap_power_cluster_cpus(dev, 0); cpu++) {
+	for (unsigned int cpu = 1U; cpu < aml_ap_power_cluster_cpus(dev, 0); cpu++) {
 		if (core_on(dev, cpu)) {
 			core_off(dev, cpu);
 		}
 	}
-	ap_power_g12a_cluster_off(dev, 0);
+	aml_ap_power_g12a_cluster_off(dev, 0);
 }
 
 /* Amlogic's BL30 also clears HHI_SYS_CPU_CLK_CNTL here: not reproduced, as on SM1 and G12B. */
-static int ap_power_g12a_cluster_off(const struct device *dev, unsigned int cluster)
+static int aml_ap_power_g12a_cluster_off(const struct device *dev, unsigned int cluster)
 {
-	const struct ap_power_g12a_config *cfg = dev->config;
+	const struct aml_ap_power_g12a_config *cfg = dev->config;
 
 	if (cluster != 0U) {
 		return -EINVAL;
@@ -172,9 +174,9 @@ static int ap_power_g12a_cluster_off(const struct device *dev, unsigned int clus
 	return 0;
 }
 
-static int ap_power_g12a_cluster_on(const struct device *dev, unsigned int cluster)
+static int aml_ap_power_g12a_cluster_on(const struct device *dev, unsigned int cluster)
 {
-	const struct ap_power_g12a_config *cfg = dev->config;
+	const struct aml_ap_power_g12a_config *cfg = dev->config;
 
 	if (cluster != 0U) {
 		return -EINVAL;
@@ -193,27 +195,28 @@ static int ap_power_g12a_cluster_on(const struct device *dev, unsigned int clust
 	return 0;
 }
 
-static DEVICE_API(ap_power, ap_power_g12a_api) = {
-	.cpu_on = ap_power_g12a_cpu_on,
-	.cpu_off = ap_power_g12a_cpu_off,
-	.cpu_restart = ap_power_g12a_cpu_restart,
-	.cpu_powered = ap_power_g12a_cpu_powered,
-	.cpus_off = ap_power_g12a_cpus_off,
-	.cluster_off = ap_power_g12a_cluster_off,
-	.cluster_on = ap_power_g12a_cluster_on,
+static DEVICE_API(aml_ap_power,aml_ap_power_g12a_api) = {
+	.cpu_on = aml_ap_power_g12a_cpu_on,
+	.cpu_off = aml_ap_power_g12a_cpu_off,
+	.cpu_restart = aml_ap_power_g12a_cpu_restart,
+	.cpu_powered = aml_ap_power_g12a_cpu_powered,
+	.cpus_off = aml_ap_power_g12a_cpus_off,
+	.cluster_off = aml_ap_power_g12a_cluster_off,
+	.cluster_on = aml_ap_power_g12a_cluster_on,
 };
 
-#define AP_POWER_G12A_DEFINE(inst)                                                                 \
+#define AML_AP_POWER_G12A_DEFINE(inst)                                                             \
 	BUILD_ASSERT(DT_INST_PROP_LEN(inst, amlogic_cluster_cpus) == 1, "one cluster");            \
-	static const struct ap_power_g12a_config ap_power_g12a_config_##inst = {                   \
-		.topology = AP_POWER_AMLOGIC_TOPOLOGY(inst),                                       \
+	static const struct aml_ap_power_g12a_config aml_ap_power_g12a_config_##inst = {           \
+		.topology = AML_AP_POWER_AMLOGIC_TOPOLOGY(inst),                                   \
 		.pwr = DT_INST_REG_ADDR_BY_NAME(inst, pwr),                                        \
 		.reset = DT_INST_REG_ADDR_BY_NAME(inst, reset),                                    \
 		.cpu = DT_INST_REG_ADDR_BY_NAME(inst, cpu),                                        \
 		.warm = DT_INST_REG_ADDR_BY_NAME(inst, warm),                                      \
 		.cluster_reset = DT_INST_REG_ADDR_BY_NAME(inst, cluster_reset),                    \
 	};                                                                                         \
-	DEVICE_DT_INST_DEFINE(inst, NULL, NULL, NULL, &ap_power_g12a_config_##inst, PRE_KERNEL_1,  \
-			      CONFIG_AP_POWER_INIT_PRIORITY, &ap_power_g12a_api);
+	DEVICE_DT_INST_DEFINE(inst, NULL, NULL, NULL, &aml_ap_power_g12a_config_##inst,            \
+			      PRE_KERNEL_1, CONFIG_AML_AP_POWER_INIT_PRIORITY,                     \
+			      &aml_ap_power_g12a_api);
 
-DT_INST_FOREACH_STATUS_OKAY(AP_POWER_G12A_DEFINE)
+DT_INST_FOREACH_STATUS_OKAY(AML_AP_POWER_G12A_DEFINE)

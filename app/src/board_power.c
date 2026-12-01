@@ -64,7 +64,7 @@ void scp_board_standby_enter(void)
 	for (size_t i = ARRAY_SIZE(supplies); i > 0U; i--) {
 		supply_set(supplies[i - 1U], false);
 	}
-	for (unsigned int cl = 0; cl < ap_power_num_clusters(SCP_AP_POWER); cl++) {
+	for (unsigned int cl = 0; cl < aml_ap_power_num_clusters(SCP_AML_AP_POWER); cl++) {
 		scp_board_cpu_supply(cl, false);
 	}
 	for (size_t i = 0U; i < ARRAY_SIZE(vddee); i++) {
@@ -77,7 +77,7 @@ void scp_board_standby_leave(void)
 	for (size_t i = 0U; i < ARRAY_SIZE(vddee); i++) {
 		vddee_set(&vddee[i], vddee[i].uv);
 	}
-	for (unsigned int cl = 0; cl < ap_power_num_clusters(SCP_AP_POWER); cl++) {
+	for (unsigned int cl = 0; cl < aml_ap_power_num_clusters(SCP_AML_AP_POWER); cl++) {
 		scp_board_cpu_supply(cl, true);
 	}
 	for (size_t i = 0U; i < ARRAY_SIZE(supplies); i++) {
