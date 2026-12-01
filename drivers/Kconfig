@@ -4,6 +4,7 @@
 rsource "serial/Kconfig"
 rsource "mbox/Kconfig"
 rsource "gpio/Kconfig"
+rsource "pinctrl/Kconfig"
 rsource "otp/Kconfig"
 rsource "pwm/Kconfig"
 rsource "regulator/Kconfig"

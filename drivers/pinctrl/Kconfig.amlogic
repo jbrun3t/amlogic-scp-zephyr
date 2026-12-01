@@ -1,0 +1,10 @@
+# Copyright (c) 2026 BayLibre SAS
+# SPDX-License-Identifier: Apache-2.0
+
+config PINCTRL_AMLOGIC_G12A_AO
+	bool "Amlogic G12A always-on pin controller driver"
+	default y
+	depends on DT_HAS_AMLOGIC_G12A_AO_PINCTRL_ENABLED
+	depends on PINCTRL
+	help
+	  Driver for the always-on pin mux of the Amlogic G12A, G12B and SM1.

@@ -4,11 +4,12 @@
  *
  * JTAG access, as Amlogic's BL30 grants it (SM1 0x100018e4, 0x10001858): the debug port of the
  * SCP (M3) or of the AP cluster 0 (A55 on SM1, A53 on G12A and G12B), on the AO pins (GPIOAO_6
- * to 9, saved and restored) or on the EE pins. The G12B A73 port is not offered: TF-A's selects
- * do not name it.
+ * to 9, the "jtag" pin state of the jtag node, back to GPIO on withdrawal) or on the EE pins. The
+ * G12B A73 port is not offered: TF-A's selects do not name it.
  * Secure JTAG (AO_SEC_SD_CFG10 bit 11, password scheme) is not supported.
  */
 #include <errno.h>
+#include <zephyr/drivers/pinctrl.h>
 #include <zephyr/kernel.h>
 #include <zephyr/sys/sys_io.h>
 #include <zephyr/sys/util.h>
@@ -16,8 +17,6 @@
 #include "aml_io.h"
 #include "aml_jtag.h"
 
-#define AO_RTI_PINMUX_REG0	0xff800014
-#define AO_RTI_PINMUX_REG1	0xff800018
 #define AO_CPU_CNTL4		0xff8000fc
 #define AO_SEC_SD_CFG10		0xff800228
 #define AO_SEC_JTAG_SCP_CTRL	0xff8002d8
@@ -34,29 +33,33 @@
 #define JTAG_AP_AO		2
 #define JTAG_AP_EE		3
 
-static struct {
-	bool saved;
-	uint32_t mux, mux1;
-} ao_pins;
+#define PINCTRL_STATE_JTAG	PINCTRL_STATE_PRIV_START
 
-static void ao_pins_jtag(bool on)
+PINCTRL_DT_DEFINE(DT_NODELABEL(jtag));
+
+/* Whether the AO pins carry the port: from the first AO grant to the withdrawal */
+static bool ao_pins_on;
+
+static int ao_pins_jtag(bool on)
 {
-	if (on && !ao_pins.saved) {
-		ao_pins.mux = sys_read32(AO_RTI_PINMUX_REG0);
-		ao_pins.mux1 = sys_read32(AO_RTI_PINMUX_REG1);
-		ao_pins.saved = true;
-		aml_rmw(AO_RTI_PINMUX_REG0, 0, 0x11000000);	/* GPIOAO_6, 7 */
-		aml_rmw(AO_RTI_PINMUX_REG1, 0, 0x11);		/* GPIOAO_8, 9 */
-	} else if (!on && ao_pins.saved) {
-		sys_write32(ao_pins.mux, AO_RTI_PINMUX_REG0);
-		sys_write32(ao_pins.mux1, AO_RTI_PINMUX_REG1);
-		ao_pins.saved = false;
+	int ret;
+
+	if (on == ao_pins_on) {
+		return 0;
 	}
+	ret = pinctrl_apply_state(PINCTRL_DT_DEV_CONFIG_GET(DT_NODELABEL(jtag)),
+				  on ? PINCTRL_STATE_JTAG : PINCTRL_STATE_DEFAULT);
+	if (ret == 0) {
+		ao_pins_on = on;
+	}
+
+	return ret;
 }
 
 int aml_jtag_set(bool on, unsigned int select)
 {
 	bool m3 = select == JTAG_M3_AO || select == JTAG_M3_EE;
+	int ret;
 
 	if (select > JTAG_AP_EE) {
 		return -EINVAL;
@@ -67,7 +70,10 @@ int aml_jtag_set(bool on, unsigned int select)
 
 	if (on) {
 		if (select == JTAG_M3_AO || select == JTAG_AP_AO) {
-			ao_pins_jtag(true);
+			ret = ao_pins_jtag(true);
+			if (ret) {
+				return ret;
+			}
 		}
 		/*
 		 * Debug enables of the M3 (AO_CPU_CNTL4 [4:0]) or of the AP (SYS_CPU_CFG0 [15:0],
@@ -85,7 +91,7 @@ int aml_jtag_set(bool on, unsigned int select)
 		}
 	} else {
 		aml_rmw(AO_SEC_JTAG_SCP_CTRL, m3 ? JTAG_CTRL_M3 : JTAG_CTRL_AP, 0);
-		ao_pins_jtag(false);
+		return ao_pins_jtag(false);
 	}
 
 	return 0;

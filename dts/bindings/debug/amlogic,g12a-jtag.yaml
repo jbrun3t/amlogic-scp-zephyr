@@ -1,0 +1,20 @@
+# Copyright (c) 2026 BayLibre SAS
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  JTAG access the system control processor of the Amlogic G12A, G12B and SM1 grants. Pin states:
+  "default", the AO JTAG pins as GPIO, and "jtag", the AO JTAG pins carrying the port.
+
+compatible: "amlogic,g12a-jtag"
+
+include: [base.yaml, pinctrl-device.yaml]
+
+properties:
+  pinctrl-0:
+    required: true
+
+  pinctrl-1:
+    required: true
+
+  pinctrl-names:
+    required: true

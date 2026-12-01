@@ -1,0 +1,33 @@
+# Copyright (c) 2026 BayLibre SAS
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  Always-on pin mux of the Amlogic G12A, G12B and SM1: AO_RTI_PINMUX_REG0 and REG1, a 4-bit
+  function select per pin of the AO, E and TEST_N banks. Each child is a pin state, its children
+  groups of pins:
+
+    #include <zephyr/dt-bindings/pinctrl/amlogic-g12a-ao-pinctrl.h>
+
+    jtag_ao_jtag: jtag-ao-jtag {
+      group {
+        pinmux = <AML_PINMUX(G12A_GPIOAO_6, 1)>, <AML_PINMUX(G12A_GPIOAO_7, 1)>;
+      };
+    };
+
+compatible: "amlogic,g12a-ao-pinctrl"
+
+include: base.yaml
+
+properties:
+  reg:
+    required: true
+
+child-binding:
+  description: Pin state.
+  child-binding:
+    description: Group of pins.
+    properties:
+      pinmux:
+        type: array
+        required: true
+        description: AML_PINMUX(pin, function) of each pin.

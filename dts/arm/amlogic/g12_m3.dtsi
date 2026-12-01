@@ -10,6 +10,7 @@
 #include <freq.h>
 #include <arm/armv7-m.dtsi>
 #include <zephyr/dt-bindings/gpio/gpio.h>
+#include <zephyr/dt-bindings/pinctrl/amlogic-g12a-ao-pinctrl.h>
 
 / {
 	/*
@@ -19,6 +20,14 @@
 	reboot: reboot {
 		compatible = "amlogic,reboot";
 		release-gpios = <&gpio_e 0 GPIO_ACTIVE_HIGH>, <&gpio_e 1 GPIO_ACTIVE_HIGH>;
+	};
+
+	/* JTAG access the SCP grants: the AO port is on GPIOAO_6 to 9 */
+	jtag: jtag {
+		compatible = "amlogic,g12a-jtag";
+		pinctrl-0 = <&jtag_ao_gpio>;
+		pinctrl-1 = <&jtag_ao_jtag>;
+		pinctrl-names = "default", "jtag";
 	};
 
 	cpus {
@@ -58,6 +67,31 @@
 			amlogic,tx-channels = [00 01 02];
 			#mbox-cells = <1>;
 			status = "disabled";
+		};
+
+		/* AO pin mux, which the AO, E and TEST_N GPIO banks also write */
+		pinctrl: pinctrl@ff800014 {
+			compatible = "amlogic,g12a-ao-pinctrl";
+			reg = <0xff800014 8>;
+
+			jtag_ao_gpio: jtag-ao-gpio {
+				group {
+					pinmux = <AML_PINMUX(G12A_GPIOAO_6, 0)>,
+						 <AML_PINMUX(G12A_GPIOAO_7, 0)>,
+						 <AML_PINMUX(G12A_GPIOAO_8, 0)>,
+						 <AML_PINMUX(G12A_GPIOAO_9, 0)>;
+				};
+			};
+
+			/* jtag_a (Linux pinctrl-meson-g12a.c): TCK, TMS, TDI, TDO */
+			jtag_ao_jtag: jtag-ao-jtag {
+				group {
+					pinmux = <AML_PINMUX(G12A_GPIOAO_6, 1)>,
+						 <AML_PINMUX(G12A_GPIOAO_7, 1)>,
+						 <AML_PINMUX(G12A_GPIOAO_8, 1)>,
+						 <AML_PINMUX(G12A_GPIOAO_9, 1)>;
+				};
+			};
 		};
 
 		/*
