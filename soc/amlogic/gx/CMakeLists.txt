@@ -8,7 +8,7 @@ zephyr_link_libraries($<TARGET_PROPERTY:linker,no_warn_rwx_segments>)
 
 zephyr_sources_ifdef(CONFIG_SOC_GXBB soc_gxbb.c soc_info_gxbb.c)
 zephyr_sources_ifdef(CONFIG_SOC_GXL soc_gxl.c soc_info_gxl.c)
-zephyr_sources(jtag.c reset.c)
+zephyr_sources(../common/jtag_unsupported.c ../common/reboot_boot_cpu.c)
 
 set(SOC_LINKER_SCRIPT ${ZEPHYR_BASE}/include/zephyr/arch/arm/cortex_m/scripts/linker.ld CACHE INTERNAL "")
 
