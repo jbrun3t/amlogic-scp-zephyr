@@ -15,8 +15,10 @@
  * The cores restart through the BootROM, which takes its warm boot path to the PSCI mailbox entry
  * on the flag of the core in AO_SEC_GP_CFG7.
  *
- * One step departs from that BL30: a core's warm flag is set before its reset release, as the
- * BootROM reads it as the core leaves reset.
+ * Two steps depart from that BL30, for CPU0 to come back from system suspend: a core's warm flag
+ * is set before its reset release, as the BootROM reads it as the core leaves reset; and the cores
+ * stay in reset across a cluster power-up, which would otherwise start CPU0 on the BootROM before
+ * its warm flag.
  */
 #define DT_DRV_COMPAT amlogic_g12a_ap_power
 
@@ -188,6 +190,8 @@ static int aml_ap_power_g12a_cluster_on(const struct device *dev, unsigned int c
 		return -EINVAL;
 	}
 
+	/* the cores stay in reset until their cpu_on */
+	aml_rmw(cfg->reset, 0, GENMASK(aml_ap_power_cluster_cpus(dev, 0) - 1U, 0));
 	aml_rmw(cfg->pwr + MEM_PD0, PD0_CLUSTER, 0);
 	aml_rmw(cfg->pwr + MEM_PD1, PD1_CLUSTER, 0);
 	k_busy_wait(10);
