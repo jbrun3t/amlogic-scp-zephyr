@@ -11,6 +11,7 @@ common:
     - khadas_vim3l/sm1/m3
     - odroid_c2/gxbb/m3
     - radxa_zero/g12a/m3
+    - s400/axg/m3
   integration_platforms:
     - aml_a311d_cc/g12b/m3
     - aml_s805x_ac/gxl/m3
@@ -20,6 +21,7 @@ common:
     - khadas_vim3l/sm1/m3
     - odroid_c2/gxbb/m3
     - radxa_zero/g12a/m3
+    - s400/axg/m3
 tests:
   sample.boards.amlogic.scp:
     build_only: true

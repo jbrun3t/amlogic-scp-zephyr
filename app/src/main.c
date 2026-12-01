@@ -2,7 +2,8 @@
  * Copyright (c) 2026 BayLibre SAS
  * SPDX-License-Identifier: Apache-2.0
  *
- * Open SCP firmware for the Amlogic G12A, G12B, SM1, GXL and GXBB: serves BL31's power requests.
+ * Open SCP firmware for the Amlogic G12A, G12B, SM1, GXL, GXBB and AXG: serves BL31's power
+ * requests.
  */
 #include <zephyr/kernel.h>
 #include <zephyr/sys/sys_io.h>

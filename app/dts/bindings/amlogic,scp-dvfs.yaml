@@ -3,7 +3,7 @@
 
 description: |
   Operating points of the application processor cluster, on SoCs where the SCP firmware serves
-  their DVFS (GX). Children are the operating points, by increasing rate; each rate must be one
+  their DVFS (GX, AXG). Children are the operating points, by increasing rate; each rate must be one
   the CPU clock reaches exactly, as the firmware reports it as is. At most 16.
 
 compatible: "amlogic,scp-dvfs"

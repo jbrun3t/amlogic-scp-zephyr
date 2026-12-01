@@ -2,11 +2,11 @@
  * Copyright (c) 2026 BayLibre SAS
  * SPDX-License-Identifier: Apache-2.0
  *
- * Legacy (pre-1.0) SCPI as Linux speaks it to the SCP of the GX SoCs (drivers/firmware/arm_scpi.c,
- * "arm,scpi-pre-1.0"), for CPU DVFS and the temperature sensor. Linux rings the low or high
- * priority "rx" mailbox channel of the amlogic,scp-dvfs node with the command in bits [6:0], the
- * request in the channel's shared memory; the SCP writes a status word and the reply payload
- * there, then rings the matching "tx" channel.
+ * Legacy (pre-1.0) SCPI as Linux speaks it to the SCP of the GX and AXG SoCs
+ * (drivers/firmware/arm_scpi.c, "arm,scpi-pre-1.0"), for CPU DVFS and the temperature sensor. Linux
+ * rings the low or high priority "rx" mailbox channel of the amlogic,scp-dvfs node with the command
+ * in bits [6:0], the request in the channel's shared memory; the SCP writes a status word and the
+ * reply payload there, then rings the matching "tx" channel.
  * Linux matches each answer to its oldest request on that channel: answer in order, each request
  * once.
  *
