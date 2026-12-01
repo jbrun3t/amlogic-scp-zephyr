@@ -1,0 +1,20 @@
+# Copyright (c) 2026 BayLibre SAS
+# SPDX-License-Identifier: Apache-2.0
+
+menuconfig AP_POWER
+	bool "Application processor power drivers"
+	help
+	  Drivers that power the application processor cores and clusters up and down, for the
+	  system control processor.
+
+if AP_POWER
+
+config AP_POWER_INIT_PRIORITY
+	int "AP power driver init priority"
+	default KERNEL_INIT_PRIORITY_DEVICE
+	help
+	  Initialization priority of the AP power drivers.
+
+rsource "Kconfig.amlogic"
+
+endif # AP_POWER

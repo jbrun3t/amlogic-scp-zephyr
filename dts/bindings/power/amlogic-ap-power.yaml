@@ -1,0 +1,20 @@
+# Copyright (c) 2026 BayLibre SAS
+# SPDX-License-Identifier: Apache-2.0
+
+# Properties shared by the Amlogic AP power controllers
+
+include: base.yaml
+
+properties:
+  reg:
+    required: true
+
+  reg-names:
+    required: true
+
+  amlogic,cluster-cpus:
+    type: array
+    required: true
+    description: |
+      CPUs of each cluster, by cluster number (MPIDR affinity level 1); the SoC has as many
+      clusters as entries.

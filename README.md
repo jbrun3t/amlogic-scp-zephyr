@@ -2,8 +2,8 @@
 
 Zephyr module for the system control processor (Cortex-M3) of the Amlogic G12A, G12B, SM1, GXL
 and GXBB SoCs: boards, SoC support, drivers (UART, mailbox, GPIO, eFuse, PWM, PWM regulator,
-clocks), the SCP services library (`lib/amlogic_scp`) and the SCP firmware (`app/`), which serves
-the power requests of TF-A's BL31 and, on GX, the CPU DVFS of Linux.
+clocks, AP power), the SCP services library (`lib/amlogic_scp`) and the SCP firmware (`app/`),
+which serves the power requests of TF-A's BL31 and, on GX, the CPU DVFS of Linux.
 
 | Board | SoC | Zephyr board |
 |---|---|---|

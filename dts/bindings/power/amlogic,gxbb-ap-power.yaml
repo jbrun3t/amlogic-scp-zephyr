@@ -1,0 +1,17 @@
+# Copyright (c) 2026 BayLibre SAS
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  Power control of the Cortex-A53 cores of the Amlogic GXBB, as the system control processor
+  drives it. reg-names:
+  - "pwr": AO_RTI_PWR_SYS_CPU_CNTL0 to AO_RTI_PWR_SYS_CPU_MEM_PD1 (switches, isolations, memory
+    power-down);
+  - "reset": HHI_SYS_CPU_RESET_CNTL;
+  - "cpu": SYS_CPU_CFG0 to SYS_CPU_CFG7;
+  - "warm": AO_SEC_GP_CFG7, the warm boot flags the BootROM reads and its started flags;
+  - "psci_mailbox": the PSCI mailbox entries of the four cores, 16 bytes each, in the AP SRAM:
+    BL31 clears the word at +8 of an entry once its core is about to idle.
+
+compatible: "amlogic,gxbb-ap-power"
+
+include: amlogic-ap-power.yaml

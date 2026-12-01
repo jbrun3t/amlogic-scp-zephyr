@@ -12,3 +12,18 @@
 	release-gpios = <&gpio_e 0 GPIO_ACTIVE_HIGH>, <&gpio_e 1 GPIO_ACTIVE_HIGH>,
 			<&gpio_e 2 GPIO_ACTIVE_HIGH>;
 };
+
+/ {
+	soc {
+		/* Two Cortex-A53 in cluster 0, four Cortex-A73 in cluster 1 */
+		ap_power: power-controller@ff8000e0 {
+			compatible = "amlogic,g12b-ap-power";
+			reg = <0xff8000e0 0x1c>, <0xff63c160 4>, <0xff634648 0x4c>,
+			      <0xff800348 0x10>, <0xff63c204 4>, <0xff634788 0x4c>,
+			      <0xff80025c 4>, <0xff64e044 4>;
+			reg-names = "pwr0", "reset0", "cpu0", "pwr1", "reset1", "cpu1", "warm",
+				    "cluster_reset";
+			amlogic,cluster-cpus = <2 4>;
+		};
+	};
+};

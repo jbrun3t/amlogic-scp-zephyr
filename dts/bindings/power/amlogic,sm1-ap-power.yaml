@@ -1,0 +1,17 @@
+# Copyright (c) 2026 BayLibre SAS
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  Power control of the Cortex-A55 cores and DSU of the Amlogic SM1, as the system control
+  processor drives it. reg-names:
+  - "pwr": AO_RTI_PWR_SYS_CPU_CNTL0 to AO_RTI_PWR_SYS_CPU_MEM_PD1 (switches, isolations, memory
+    power-down);
+  - "mem_pd2": AO_RTI_PWR_SYS_CPU_MEM_PD2;
+  - "reset": HHI_SYS_CPU_RESET_CNTL;
+  - "cpu": SYS_CPU_CFG0 to SYS_CPU_STATUS3 of core 3 (P-channel requests and answers);
+  - "warm": AO_SEC_GP_CFG7, the warm boot flags the BootROM reads;
+  - "cluster_reset": the DSU reset register.
+
+compatible: "amlogic,sm1-ap-power"
+
+include: amlogic-ap-power.yaml

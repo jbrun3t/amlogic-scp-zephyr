@@ -1,0 +1,219 @@
+/*
+ * Copyright (c) 2026 BayLibre SAS
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * G12A: one cluster of four Cortex-A53, without P-channel. Each core has a power switch
+ * (AO_RTI_PWR_SYS_CPU_CNTL1), an isolation (CNTL0), memory power-down bits (MEM_PD0, cores 1-3)
+ * and a reset (HHI_SYS_CPU_RESET_CNTL); the cluster has a power control (CNTL1 bit 1), an
+ * isolation (CNTL0 bit 4), a reset (0xff64e044 [15:0]) and memory power-down bits (MEM_PD0
+ * [17:0], MEM_PD1 [4:0]). The sequences are the G12A paths of Amlogic's BL30 for G12A and SM1
+ * (g12a_v1.1.3390): core on 0x100039ca, core off 0x10003a68, cluster on 0x10004d2a, cluster off
+ * 0x10004e76.
+ *
+ * That BL30 reads no status back on G12A: it powers a core down 50 us after acknowledging the
+ * request (0x10003b0a), and CPU0 only with the cluster, which it restarts from reset with it.
+ * The cores restart through the BootROM, which takes its warm boot path to the PSCI mailbox entry
+ * on the flag of the core in AO_SEC_GP_CFG7.
+ */
+#define DT_DRV_COMPAT amlogic_g12a_ap_power
+
+#include <errno.h>
+#include <zephyr/device.h>
+#include <zephyr/kernel.h>
+#include <zephyr/sys/sys_io.h>
+#include <zephyr/sys/util.h>
+
+#include "aml_io.h"
+#include "ap_power_amlogic.h"
+
+/* AO_RTI_PWR_SYS_CPU_* (pwr) */
+#define CNTL0				0x00
+#define CNTL1				0x04
+#define MEM_PD0				0x14
+#define MEM_PD1				0x18
+/* SYS_CPU_CFG7 (cpu, from SYS_CPU_CFG0) */
+#define CFG7				0x1c
+
+#define CNTL1_SWITCH(n)			(3U << (2U * ((n) + 1U)))
+#define CNTL1_CLUSTER			BIT(1)		/* meaning unknown, cleared with the cluster */
+#define CNTL0_CLUSTER_ISO		BIT(4)
+#define PD0_CORE(n)			((n) == 0U ? 0U : GENMASK(35U - 4U * (n), 32U - 4U * (n)))
+#define PD0_CLUSTER			GENMASK(17, 0)
+#define PD1_CLUSTER			GENMASK(4, 0)
+#define CLUSTER_RESET_N_ALL		GENMASK(15, 0)
+#define CFG7_CORE_ON(n)			BIT(16U + (n))	/* set by Amlogic's BL30 once powered */
+#define GP_CFG7_WARM(n)			BIT(8U + (n))
+
+/* From the acknowledge to the power-down: the core reaches WFI meanwhile */
+#define OFF_DELAY_US			50
+
+struct ap_power_g12a_config {
+	struct ap_power_topology topology;
+	mm_reg_t pwr;
+	/* HHI_SYS_CPU_RESET_CNTL */
+	mm_reg_t reset;
+	mm_reg_t cpu;
+	/* AO_SEC_GP_CFG7 */
+	mm_reg_t warm;
+	/* Amlogic name unknown */
+	mm_reg_t cluster_reset;
+};
+
+static bool valid(const struct device *dev, unsigned int cluster, unsigned int cpu)
+{
+	return cluster == 0U && cpu < ap_power_cluster_cpus(dev, 0);
+}
+
+/* The switch as last set: nothing reports the core's power */
+static bool core_on(const struct device *dev, unsigned int cpu)
+{
+	const struct ap_power_g12a_config *cfg = dev->config;
+
+	return (sys_read32(cfg->pwr + CNTL1) & CNTL1_SWITCH(cpu)) == 0U;
+}
+
+static bool ap_power_g12a_cpu_powered(const struct device *dev, unsigned int cluster,
+				      unsigned int cpu)
+{
+	return valid(dev, cluster, cpu) && core_on(dev, cpu);
+}
+
+static int ap_power_g12a_cpu_on(const struct device *dev, unsigned int cluster, unsigned int cpu)
+{
+	const struct ap_power_g12a_config *cfg = dev->config;
+
+	if (!valid(dev, cluster, cpu)) {
+		return -EINVAL;
+	}
+
+	aml_rmw(cfg->reset, 0, BIT(cpu));
+	aml_rmw(cfg->pwr + CNTL1, CNTL1_SWITCH(cpu), 0);
+	aml_rmw(cfg->pwr + MEM_PD0, PD0_CORE(cpu), 0);
+	aml_rmw(cfg->pwr + CNTL0, BIT(cpu), 0);
+	k_busy_wait(5);
+	aml_rmw(cfg->reset, BIT(cpu), 0);
+	aml_rmw(cfg->cpu + CFG7, 0, CFG7_CORE_ON(cpu));
+	aml_rmw(cfg->warm, 0, GP_CFG7_WARM(cpu));
+
+	return 0;
+}
+
+/* Cores 1-3; CPU0 goes down with the cluster */
+static void core_off(const struct device *dev, unsigned int cpu)
+{
+	const struct ap_power_g12a_config *cfg = dev->config;
+
+	if (cpu == 0U) {
+		return;
+	}
+
+	aml_rmw(cfg->cpu + CFG7, CFG7_CORE_ON(cpu), 0);
+	aml_rmw(cfg->pwr + CNTL0, 0, BIT(cpu));
+	aml_rmw(cfg->reset, 0, BIT(cpu));
+	aml_rmw(cfg->pwr + CNTL1, 0, CNTL1_SWITCH(cpu));
+	aml_rmw(cfg->pwr + MEM_PD0, 0, PD0_CORE(cpu));
+	aml_rmw(cfg->warm, GP_CFG7_WARM(cpu), 0);
+}
+
+static int ap_power_g12a_cpu_off(const struct device *dev, unsigned int cluster, unsigned int cpu)
+{
+	if (!valid(dev, cluster, cpu)) {
+		return -EINVAL;
+	}
+	k_busy_wait(OFF_DELAY_US);
+	core_off(dev, cpu);
+
+	return 0;
+}
+
+static int ap_power_g12a_cpu_restart(const struct device *dev, unsigned int cluster,
+				     unsigned int cpu)
+{
+	if (!valid(dev, cluster, cpu)) {
+		return -EINVAL;
+	}
+	core_off(dev, cpu);
+
+	return ap_power_g12a_cpu_on(dev, cluster, cpu);
+}
+
+static int ap_power_g12a_cluster_off(const struct device *dev, unsigned int cluster);
+
+/*
+ * At PSCI SYSTEM_OFF the cores are parked in WFI without preparing for power-down: their state
+ * is lost anyway. As Amlogic's BL30 powers off (0x10004e76), the cluster goes too, with CPU0.
+ */
+static void ap_power_g12a_cpus_off(const struct device *dev)
+{
+	for (unsigned int cpu = 1U; cpu < ap_power_cluster_cpus(dev, 0); cpu++) {
+		if (core_on(dev, cpu)) {
+			core_off(dev, cpu);
+		}
+	}
+	ap_power_g12a_cluster_off(dev, 0);
+}
+
+/* Amlogic's BL30 also clears HHI_SYS_CPU_CLK_CNTL here: not reproduced, as on SM1 and G12B. */
+static int ap_power_g12a_cluster_off(const struct device *dev, unsigned int cluster)
+{
+	const struct ap_power_g12a_config *cfg = dev->config;
+
+	if (cluster != 0U) {
+		return -EINVAL;
+	}
+
+	aml_rmw(cfg->pwr + CNTL1, CNTL1_CLUSTER, 0);
+	aml_rmw(cfg->cluster_reset, CLUSTER_RESET_N_ALL, 0);
+	aml_rmw(cfg->pwr + CNTL0, 0, CNTL0_CLUSTER_ISO);
+	k_busy_wait(10);
+	aml_rmw(cfg->pwr + MEM_PD0, 0, PD0_CLUSTER);
+	aml_rmw(cfg->pwr + MEM_PD1, 0, PD1_CLUSTER);
+
+	return 0;
+}
+
+static int ap_power_g12a_cluster_on(const struct device *dev, unsigned int cluster)
+{
+	const struct ap_power_g12a_config *cfg = dev->config;
+
+	if (cluster != 0U) {
+		return -EINVAL;
+	}
+
+	aml_rmw(cfg->pwr + MEM_PD0, PD0_CLUSTER, 0);
+	aml_rmw(cfg->pwr + MEM_PD1, PD1_CLUSTER, 0);
+	k_busy_wait(10);
+	aml_rmw(cfg->pwr + CNTL1, CNTL1_CLUSTER, 0);
+	aml_rmw(cfg->cluster_reset, CLUSTER_RESET_N_ALL, 0);
+	k_busy_wait(5);
+	aml_rmw(cfg->pwr + CNTL0, CNTL0_CLUSTER_ISO, 0);
+	aml_rmw(cfg->pwr + CNTL1, 0, CNTL1_CLUSTER);
+	aml_rmw(cfg->cluster_reset, 0, CLUSTER_RESET_N_ALL);
+
+	return 0;
+}
+
+static DEVICE_API(ap_power, ap_power_g12a_api) = {
+	.cpu_on = ap_power_g12a_cpu_on,
+	.cpu_off = ap_power_g12a_cpu_off,
+	.cpu_restart = ap_power_g12a_cpu_restart,
+	.cpu_powered = ap_power_g12a_cpu_powered,
+	.cpus_off = ap_power_g12a_cpus_off,
+	.cluster_off = ap_power_g12a_cluster_off,
+	.cluster_on = ap_power_g12a_cluster_on,
+};
+
+#define AP_POWER_G12A_DEFINE(inst)                                                                 \
+	BUILD_ASSERT(DT_INST_PROP_LEN(inst, amlogic_cluster_cpus) == 1, "one cluster");            \
+	static const struct ap_power_g12a_config ap_power_g12a_config_##inst = {                   \
+		.topology = AP_POWER_AMLOGIC_TOPOLOGY(inst),                                       \
+		.pwr = DT_INST_REG_ADDR_BY_NAME(inst, pwr),                                        \
+		.reset = DT_INST_REG_ADDR_BY_NAME(inst, reset),                                    \
+		.cpu = DT_INST_REG_ADDR_BY_NAME(inst, cpu),                                        \
+		.warm = DT_INST_REG_ADDR_BY_NAME(inst, warm),                                      \
+		.cluster_reset = DT_INST_REG_ADDR_BY_NAME(inst, cluster_reset),                    \
+	};                                                                                         \
+	DEVICE_DT_INST_DEFINE(inst, NULL, NULL, NULL, &ap_power_g12a_config_##inst, PRE_KERNEL_1,  \
+			      CONFIG_AP_POWER_INIT_PRIORITY, &ap_power_g12a_api);
+
+DT_INST_FOREACH_STATUS_OKAY(AP_POWER_G12A_DEFINE)

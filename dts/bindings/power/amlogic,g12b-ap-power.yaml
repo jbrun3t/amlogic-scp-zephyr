@@ -1,0 +1,16 @@
+# Copyright (c) 2026 BayLibre SAS
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  Power control of the Cortex-A53 (cluster 0) and Cortex-A73 (cluster 1) cores and clusters of
+  the Amlogic G12B, as the system control processor drives it. reg-names, n the cluster:
+  - "pwr<n>": AO_RTI_PWR_SYS_CPU(B)_CNTL0 to AO_RTI_PWR_SYS_CPU(B)_MEM_PD1 (switches and their
+    acknowledges, isolations, memory power-down);
+  - "reset<n>": HHI_SYS_CPU(B)_RESET_CNTL;
+  - "cpu<n>": SYS_CPU(B)_CFG0 to SYS_CPU(B)_STATUS4 (WFI and power status);
+  - "warm": AO_SEC_GP_CFG7, the warm boot flags the BootROM reads;
+  - "cluster_reset": the cluster resets, [15:0] cluster 0, [31:16] cluster 1.
+
+compatible: "amlogic,g12b-ap-power"
+
+include: amlogic-ap-power.yaml

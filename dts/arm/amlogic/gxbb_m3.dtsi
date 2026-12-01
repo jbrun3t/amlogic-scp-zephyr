@@ -92,6 +92,18 @@
 			reg = <0xc8100120 0x10>;
 			clock-frequency = <DT_FREQ_M(24)>;
 		};
+
+		/*
+		 * The four Cortex-A53. psci_mailbox: BL31's PSCI mailbox entries, through the
+		 * secure alias of the AP SRAM.
+		 */
+		ap_power: power-controller@c81000e0 {
+			compatible = "amlogic,gxbb-ap-power";
+			reg = <0xc81000e0 0x1c>, <0xc883c160 4>, <0xc8834648 0x20>, <0xc810025c 4>,
+			      <0xd9013f00 0x40>;
+			reg-names = "pwr", "reset", "cpu", "warm", "psci_mailbox";
+			amlogic,cluster-cpus = <4>;
+		};
 	};
 };
 

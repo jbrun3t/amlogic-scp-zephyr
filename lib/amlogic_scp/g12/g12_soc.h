@@ -11,11 +11,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-#include "aml_power.h"
-
 struct g12_soc_data {
-	unsigned int num_clusters;
-	unsigned int cluster_cpus[AML_MAX_CLUSTERS];
 	/* DMC_CHAN_STS once every DMC port is idle */
 	uint32_t dmc_chan_idle;
 	/* AO_CHIP_REV of a revision B chip */

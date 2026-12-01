@@ -79,6 +79,14 @@
 			reg = <0xc8100120 0x10>;
 			clock-frequency = <DT_FREQ_M(24)>;
 		};
+
+		/* The four Cortex-A53 */
+		ap_power: power-controller@c81000e0 {
+			compatible = "amlogic,gxl-ap-power";
+			reg = <0xc81000e0 0x1c>, <0xc883c160 4>, <0xc8834648 0x3c>, <0xc810025c 4>;
+			reg-names = "pwr", "reset", "cpu", "warm";
+			amlogic,cluster-cpus = <4>;
+		};
 	};
 };
 

@@ -66,7 +66,7 @@ static void css_power_state(uint32_t cmd)
 	unsigned int css_state = (state >> 16) & 0xf;
 	int ret = -EINVAL;
 
-	if (cluster >= aml_num_clusters()) {
+	if (cluster >= ap_power_num_clusters(SCP_AP_POWER)) {
 		printk("scp: CSS power state 0x%x: no cluster %u\n", state, cluster);
 		reply(cmd, 0);
 		return;
@@ -74,7 +74,7 @@ static void css_power_state(uint32_t cmd)
 
 	switch (cpu_state) {
 	case POWER_ON:
-		ret = aml_cpu_on(cluster, cpu);
+		ret = ap_power_cpu_on(SCP_AP_POWER, cluster, cpu);
 		reply(cmd, 0);
 		break;
 	case POWER_OFF:
@@ -84,7 +84,7 @@ static void css_power_state(uint32_t cmd)
 			scp_sys_suspend(cluster, cpu);
 			ret = 0;
 		} else {
-			ret = aml_cpu_off(cluster, cpu);
+			ret = ap_power_cpu_off(SCP_AP_POWER, cluster, cpu);
 		}
 		break;
 	default:

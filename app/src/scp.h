@@ -11,11 +11,16 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <zephyr/devicetree.h>
+#include <zephyr/drivers/ap_power.h>
 #include <zephyr/toolchain.h>
 
 #include <aml_power.h>
 #include <aml_soc.h>
 #include <soc.h>
+
+/* The AP power controller, and its number of clusters */
+#define SCP_AP_POWER DEVICE_DT_GET(DT_NODELABEL(ap_power))
+#define SCP_MAX_CLUSTERS DT_PROP_LEN(DT_NODELABEL(ap_power), amlogic_cluster_cpus)
 
 /* The board's amlogic,scp-standby node */
 #define STANDBY_NODE DT_COMPAT_GET_ANY_STATUS_OKAY(amlogic_scp_standby)

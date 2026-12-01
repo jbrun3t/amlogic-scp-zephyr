@@ -8,8 +8,6 @@
 #include "g12_soc.h"
 
 const struct g12_soc_data g12_soc = {
-	.num_clusters = 2,
-	.cluster_cpus = { 2, 4 },
 	.dmc_chan_idle = 0xffffffff,
 	.chip_rev_b = 0x11111113,
 	.package_swapped = false,

@@ -8,11 +8,8 @@
  * thermal 0x100029c6).
  */
 #include "g12_soc.h"
-#include "sm1.h"
 
 const struct g12_soc_data g12_soc = {
-	.num_clusters = 1,
-	.cluster_cpus = { SM1_CPUS },
 	.dmc_chan_idle = 0x0fffffff,
 	.chip_rev_b = 0x11113111,
 	.package_swapped = true,

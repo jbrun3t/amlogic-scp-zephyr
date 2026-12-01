@@ -18,7 +18,7 @@
 static const struct device *const supplies[] = SUPPLIES(supplies);
 static const struct device *const cpu_supplies[] = SUPPLIES(cpu_supplies);
 
-BUILD_ASSERT(ARRAY_SIZE(cpu_supplies) <= AML_MAX_CLUSTERS, "one cluster supply per cluster");
+BUILD_ASSERT(ARRAY_SIZE(cpu_supplies) <= SCP_MAX_CLUSTERS, "one cluster supply per cluster");
 
 struct vddee {
 	const struct device *dev;
@@ -64,7 +64,7 @@ void scp_board_standby_enter(void)
 	for (size_t i = ARRAY_SIZE(supplies); i > 0U; i--) {
 		supply_set(supplies[i - 1U], false);
 	}
-	for (unsigned int cl = 0; cl < aml_num_clusters(); cl++) {
+	for (unsigned int cl = 0; cl < ap_power_num_clusters(SCP_AP_POWER); cl++) {
 		scp_board_cpu_supply(cl, false);
 	}
 	for (size_t i = 0U; i < ARRAY_SIZE(vddee); i++) {
@@ -77,7 +77,7 @@ void scp_board_standby_leave(void)
 	for (size_t i = 0U; i < ARRAY_SIZE(vddee); i++) {
 		vddee_set(&vddee[i], vddee[i].uv);
 	}
-	for (unsigned int cl = 0; cl < aml_num_clusters(); cl++) {
+	for (unsigned int cl = 0; cl < ap_power_num_clusters(SCP_AP_POWER); cl++) {
 		scp_board_cpu_supply(cl, true);
 	}
 	for (size_t i = 0U; i < ARRAY_SIZE(supplies); i++) {

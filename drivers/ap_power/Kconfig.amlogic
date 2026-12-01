@@ -1,0 +1,44 @@
+# Copyright (c) 2026 BayLibre SAS
+# SPDX-License-Identifier: Apache-2.0
+
+config AP_POWER_AMLOGIC_G12A
+	bool "Amlogic G12A AP power driver"
+	default y
+	depends on DT_HAS_AMLOGIC_G12A_AP_POWER_ENABLED
+	help
+	  Power of the Cortex-A53 cores and cluster of the Amlogic G12A.
+
+config AP_POWER_AMLOGIC_G12B
+	bool "Amlogic G12B AP power driver"
+	default y
+	depends on DT_HAS_AMLOGIC_G12B_AP_POWER_ENABLED
+	help
+	  Power of the Cortex-A53 and Cortex-A73 cores and clusters of the Amlogic G12B.
+
+config AP_POWER_AMLOGIC_SM1
+	bool "Amlogic SM1 AP power driver"
+	default y
+	depends on DT_HAS_AMLOGIC_SM1_AP_POWER_ENABLED
+	help
+	  Power of the Cortex-A55 cores and DSU of the Amlogic SM1.
+
+config AP_POWER_AMLOGIC_GXL
+	bool "Amlogic GXL AP power driver"
+	default y
+	depends on DT_HAS_AMLOGIC_GXL_AP_POWER_ENABLED
+	select AP_POWER_AMLOGIC_GX
+	help
+	  Power of the Cortex-A53 cores of the Amlogic GXL.
+
+config AP_POWER_AMLOGIC_GXBB
+	bool "Amlogic GXBB AP power driver"
+	default y
+	depends on DT_HAS_AMLOGIC_GXBB_AP_POWER_ENABLED
+	select AP_POWER_AMLOGIC_GX
+	help
+	  Power of the Cortex-A53 cores of the Amlogic GXBB.
+
+config AP_POWER_AMLOGIC_GX
+	bool
+	help
+	  Core power code shared by the Amlogic GX AP power drivers.

@@ -1,0 +1,21 @@
+/*
+ * Copyright (c) 2026 BayLibre SAS
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * System control processor of the Amlogic SM1.
+ */
+
+#include <amlogic/g12_m3.dtsi>
+
+/ {
+	soc {
+		/* The four Cortex-A55 and their DSU */
+		ap_power: power-controller@ff8000e0 {
+			compatible = "amlogic,sm1-ap-power";
+			reg = <0xff8000e0 0x1c>, <0xff800080 4>, <0xff63c160 4>, <0xff634648 0x54>,
+			      <0xff80025c 4>, <0xff64e044 4>;
+			reg-names = "pwr", "mem_pd2", "reset", "cpu", "warm", "cluster_reset";
+			amlogic,cluster-cpus = <4>;
+		};
+	};
+};
