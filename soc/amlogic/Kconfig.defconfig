@@ -3,6 +3,10 @@
 
 if SOC_FAMILY_AMLOGIC
 
+# sys_arch_reboot() resets the SoC through the watchdog driver
+config WATCHDOG
+	default y
+
 rsource "*/Kconfig.defconfig"
 
 endif # SOC_FAMILY_AMLOGIC

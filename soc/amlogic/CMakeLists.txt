@@ -4,6 +4,7 @@
 add_subdirectory(${CONFIG_SOC_SERIES})
 
 zephyr_include_directories(common)
+zephyr_sources(common/reset.c)
 zephyr_sources(common/wdt.c)
 
 # scp.img: zephyr.bin in Amlogic's image header, the form the G12 boot chain loads

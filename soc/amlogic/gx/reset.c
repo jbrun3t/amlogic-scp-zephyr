@@ -11,7 +11,7 @@
 #include <soc.h>
 
 #include "aml_io.h"
-#include "aml_wdt.h"
+#include "aml_reset.h"
 
 #define AO_RTI_PWR_SYS_CPU_CNTL0	0xc81000e0
 #define AO_RTI_PWR_SYS_CPU_CNTL1	0xc81000e4
@@ -53,5 +53,5 @@ void sys_arch_reboot(int type)
 	ARG_UNUSED(type);
 
 	gx_cpu0_boot_power();
-	aml_wdt_reset();
+	aml_soc_reset();
 }

@@ -11,7 +11,7 @@
 #include <zephyr/sys/util.h>
 
 #include "aml_io.h"
-#include "aml_wdt.h"
+#include "aml_reset.h"
 #include "g12_reset.h"
 
 /* GPIOE_n: mux slot [16 + 4n + 3:16 + 4n], direction, output and pull bit 16 + n */
@@ -31,5 +31,5 @@ void sys_arch_reboot(int type)
 	aml_rmw(AO_GPIO_O_EN_N, 0, bits);					/* inputs */
 	aml_rmw(AO_RTI_PULL_UP_EN_REG, bits, 0);				/* no pull */
 
-	aml_wdt_reset();
+	aml_soc_reset();
 }
