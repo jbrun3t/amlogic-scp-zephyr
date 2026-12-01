@@ -24,6 +24,7 @@ struct gpio_amlogic_config {
 	mm_reg_t out;
 	mm_reg_t in;
 	mm_reg_t mux;
+	mm_reg_t pull_en;	/* 0 if not described */
 	uint8_t shift;		/* bit of pin 0 in en_n/out/in */
 	uint8_t mux_slot;	/* 4-bit mux slot of pin 0, counted from mux */
 };
@@ -85,6 +86,10 @@ static int gpio_amlogic_pin_configure(const struct device *port, gpio_pin_t pin,
 	} else {
 		data->open_drain &= ~bit;
 		rmw(cfg->en_n, 0, bit << cfg->shift);
+	}
+
+	if (cfg->pull_en != 0U) {
+		rmw(cfg->pull_en, bit << cfg->shift, 0);
 	}
 
 	return 0;
@@ -151,6 +156,7 @@ static DEVICE_API(gpio, gpio_amlogic_api) = {
 		.out = GPIO_AMLOGIC_REG(n, out),					\
 		.in = GPIO_AMLOGIC_REG(n, in),						\
 		.mux = GPIO_AMLOGIC_REG(n, mux),					\
+		.pull_en = DT_INST_REG_ADDR_BY_NAME_OR(n, pull_en, 0),			\
 		.shift = DT_INST_PROP(n, amlogic_bit_offset),				\
 		.mux_slot = DT_INST_PROP(n, amlogic_mux_slot),				\
 	};										\

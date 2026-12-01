@@ -4,7 +4,9 @@
 description: |
   Amlogic Meson GPIO bank. Each pin has a bit in the output-disable (en_n), output (out) and
   input (in) registers, starting at amlogic,bit-offset, and a 4-bit function select in the pin
-  mux registers, 8 pins per register, starting at slot amlogic,mux-slot of mux.
+  mux registers, 8 pins per register, starting at slot amlogic,mux-slot of mux. With a pull_en
+  register, at the same bit as en_n, configuring a pin disables its pull; without, the driver
+  leaves the pull as it is.
 
 compatible: "amlogic,meson-gpio"
 
@@ -16,7 +18,7 @@ properties:
 
   reg-names:
     required: true
-    description: Must hold "en_n", "out", "in" and "mux".
+    description: Must hold "en_n", "out", "in" and "mux"; "pull_en" is optional.
 
   amlogic,bit-offset:
     type: int

@@ -67,8 +67,9 @@
 
 		gpio_e: gpio@ff800018 {
 			compatible = "amlogic,meson-gpio";
-			reg = <0xff800018 4>, <0xff800024 4>, <0xff800034 4>, <0xff800028 4>;
-			reg-names = "mux", "en_n", "out", "in";
+			reg = <0xff800018 4>, <0xff800024 4>, <0xff800034 4>, <0xff800028 4>,
+			      <0xff800030 4>;
+			reg-names = "mux", "en_n", "out", "in", "pull_en";
 			gpio-controller;
 			#gpio-cells = <2>;
 			ngpios = <3>;
