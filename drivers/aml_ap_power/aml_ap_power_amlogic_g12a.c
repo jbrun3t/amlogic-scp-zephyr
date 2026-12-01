@@ -144,11 +144,10 @@ static int aml_ap_power_g12a_cpu_restart(const struct device *dev, unsigned int 
 	return aml_ap_power_g12a_cpu_on(dev, cluster, cpu);
 }
 
-static int aml_ap_power_g12a_cluster_off(const struct device *dev, unsigned int cluster);
-
 /*
  * At PSCI SYSTEM_OFF the cores are parked in WFI without preparing for power-down: their state
- * is lost anyway. As Amlogic's BL30 powers off (0x10004e76), the cluster goes too, with CPU0.
+ * is lost anyway. CPU0 stays powered, in WFI: it only goes down with the cluster, which power-off
+ * leaves up.
  */
 static void aml_ap_power_g12a_cpus_off(const struct device *dev)
 {
@@ -157,7 +156,6 @@ static void aml_ap_power_g12a_cpus_off(const struct device *dev)
 			core_off(dev, cpu);
 		}
 	}
-	aml_ap_power_g12a_cluster_off(dev, 0);
 }
 
 /*
