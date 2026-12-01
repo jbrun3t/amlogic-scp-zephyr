@@ -18,6 +18,6 @@ Boards:
 - Libre Computer AML-A311D-CC (G12B): ``aml_a311d_cc/g12b/m3``
 - Khadas VIM3 (G12B): ``khadas_vim3/g12b/m3``
 
-The build writes ``zephyr/scp.img``, ``zephyr/zephyr.bin`` in Amlogic's image
-header, which the G12B and SM1 boot chains load. GXL loads the raw
+The G12B and SM1 builds write ``zephyr/scp.img``, ``zephyr/zephyr.bin`` in
+Amlogic's image header, which their boot chains load. GXL loads the raw
 ``zephyr/zephyr.bin``.

@@ -9,3 +9,10 @@ zephyr_link_libraries($<TARGET_PROPERTY:linker,no_warn_rwx_segments>)
 zephyr_sources(reset.c)
 
 set(SOC_LINKER_SCRIPT ${ZEPHYR_BASE}/include/zephyr/arch/arm/cortex_m/scripts/linker.ld CACHE INTERNAL "")
+
+# scp.img: zephyr.bin in Amlogic's image header, the form the G12 boot chain loads
+set_property(GLOBAL APPEND PROPERTY extra_post_build_commands
+  COMMAND ${PYTHON_EXECUTABLE} -I ${ZEPHYR_AMLOGIC_SCP_MODULE_DIR}/scripts/scp_image.py
+          ${PROJECT_BINARY_DIR}/${CONFIG_KERNEL_BIN_NAME}.bin ${PROJECT_BINARY_DIR}/scp.img
+)
+set_property(GLOBAL APPEND PROPERTY extra_post_build_byproducts ${PROJECT_BINARY_DIR}/scp.img)

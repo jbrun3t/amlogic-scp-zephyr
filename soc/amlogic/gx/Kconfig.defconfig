@@ -9,9 +9,4 @@ config NUM_IRQS
 config SYS_CLOCK_HW_CYCLES_PER_SEC
 	default $(dt_node_int_prop_int,/cpus/cpu@0,clock-frequency)
 
-# TF-A uploads 40 KiB of SCP firmware on GXL (bl30_image_info, 0xa000). On GXBB the SPL sends it,
-# and Amlogic's BL30 keeps it below 0x1000a000, where it takes BL301.
-config SOC_AMLOGIC_SCP_IMAGE_MAX_SIZE
-	default 40960
-
 endif # SOC_GX_M3

@@ -3,13 +3,6 @@
 
 if SOC_FAMILY_AMLOGIC
 
-config SOC_AMLOGIC_SCP_IMAGE_MAX_SIZE
-	int
-	default 0
-	help
-	  Largest zephyr.bin the boot chain loads into the SCP SRAM, in bytes, checked when the
-	  build writes scp.img; 0 for no check.
-
 rsource "*/Kconfig"
 
 endif # SOC_FAMILY_AMLOGIC

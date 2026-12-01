@@ -11,3 +11,11 @@ zephyr_sources_ifdef(CONFIG_SOC_GXL soc_gxl.c)
 zephyr_sources(reset.c)
 
 set(SOC_LINKER_SCRIPT ${ZEPHYR_BASE}/include/zephyr/arch/arm/cortex_m/scripts/linker.ld CACHE INTERNAL "")
+
+# The boot chain loads the raw zephyr.bin, at most 40 KiB: TF-A uploads 40 KiB of SCP firmware on
+# GXL (bl30_image_info, 0xa000). On GXBB the SPL sends it, and Amlogic's BL30 keeps it below
+# 0x1000a000, where it takes BL301.
+set_property(GLOBAL APPEND PROPERTY extra_post_build_commands
+  COMMAND ${CMAKE_COMMAND} -DIMAGE=${PROJECT_BINARY_DIR}/${CONFIG_KERNEL_BIN_NAME}.bin
+          -DMAX_SIZE=40960 -P ${CMAKE_CURRENT_LIST_DIR}/image_size.cmake
+)

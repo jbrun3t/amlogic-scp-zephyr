@@ -5,7 +5,7 @@ Same layout as U-Boot's `mkimage -T amlimage` (tools/amlimage.c): 16-byte nonce,
 SHA-256 digest of header + data, padding to 4 KiB, payload. The payload is padded to a 512-byte
 multiple instead of the fixed BL2 size, as in Amlogic's BL30 images (payload_size 0xd400).
 
-usage: scp_image.py <zephyr.bin> <scp.img> [largest payload, in bytes; 0 for no limit]
+usage: scp_image.py <zephyr.bin> <scp.img>
 """
 import hashlib
 import struct
@@ -17,10 +17,7 @@ PAYLOAD_OFFSET = 0x1000
 DIGEST_SIZE = 512
 
 fin, fout = sys.argv[1:3]
-max_payload = int(sys.argv[3], 0) if len(sys.argv) > 3 else 0
 payload = open(fin, "rb").read()
-if max_payload and len(payload) > max_payload:
-    sys.exit(f"{fin}: {len(payload)} bytes, above the {max_payload} the SCP loader takes")
 payload += b"\0" * (-len(payload) % 512)
 
 total = HEADER_SIZE

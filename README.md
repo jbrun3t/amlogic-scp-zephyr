@@ -28,9 +28,9 @@ cmake -S app -B build -GNinja -DBOARD=aml_s905d3_cc/sm1/m3 \
 ninja -C build
 ```
 
-The build writes `build/zephyr/scp.img`, `zephyr.bin` in Amlogic's image header
-(`scripts/scp_image.py`): G12A, G12B and SM1 load `scp.img`, GX loads the raw `zephyr.bin`, at
-most 40 KiB.
+G12A, G12B and SM1 load `build/zephyr/scp.img`, `zephyr.bin` in Amlogic's image header
+(`scripts/scp_image.py`), which their builds write. GX loads the raw `zephyr.bin`, at most 40 KiB:
+the GX builds fail above that size.
 
 BL31 must be a TF-A that speaks Amlogic's secure SCPI. On GXL it also starts the SCP, without BL301
 (`AML_SCP_BL301=0`). Elsewhere the SPL starts it; on GXBB, from an image without BL301.
