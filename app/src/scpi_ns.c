@@ -245,7 +245,6 @@ static int dvfs_init(void)
 	if (ret != 0) {
 		return ret;
 	}
-	printk("scp: dvfs: %u Hz, %d uV\n", opps[opp_cur].hz, opps[opp_cur].uv);
 
 	return 0;
 }
