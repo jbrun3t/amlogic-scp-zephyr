@@ -6,8 +6,8 @@
 The system control processor handles CPU power, suspend, shutdown, and reboot
 requests from Trusted Firmware-A through the Amlogic secure SCPI mailbox. On
 GXL it also serves the CPU DVFS requests of Linux over legacy SCPI. The system
-wakes from a serial console key, a virtual RTC alarm and, on the Khadas boards,
-the POWER key.
+wakes from a virtual RTC alarm and, on the Khadas boards, the POWER key; from
+power-off standby also from a serial console key.
 
 Boards:
 

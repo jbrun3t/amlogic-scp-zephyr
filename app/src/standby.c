@@ -25,7 +25,7 @@ void scp_sys_off(void)
 	}
 	scp_board_standby_enter();
 
-	reason = scp_wait_wake();
+	reason = scp_wait_wake(true);
 	scp_board_standby_leave();
 	/* lost on the AML-S905D3-CC: the console output stays dead until the SoC reset */
 	printk("scp: wake: %s\n", reason);

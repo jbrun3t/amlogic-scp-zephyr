@@ -2,8 +2,8 @@
  * Copyright (c) 2026 BayLibre SAS
  * SPDX-License-Identifier: Apache-2.0
  *
- * Wake sources of standby and suspend: a key on the console, the wakeup-gpios of the
- * amlogic,scp-standby node, and the virtual RTC alarm.
+ * Wake sources of standby and suspend: the wakeup-gpios of the amlogic,scp-standby node, the
+ * virtual RTC alarm, and in standby a key on the console.
  */
 #include <zephyr/drivers/gpio.h>
 #include <zephyr/drivers/uart.h>
@@ -61,7 +61,7 @@ static bool board_wake_active(void)
 	return false;
 }
 
-const char *scp_wait_wake(void)
+const char *scp_wait_wake(bool console_key)
 {
 	const struct device *console = DEVICE_DT_GET(DT_CHOSEN(zephyr_console));
 	uint32_t alarm = scp_wake_alarm();
@@ -69,11 +69,13 @@ const char *scp_wait_wake(void)
 	unsigned char c;
 
 	scp_wake_alarm_clear();
-	while (uart_poll_in(console, &c) == 0) {
+	if (console_key) {
+		while (uart_poll_in(console, &c) == 0) {
+		}
 	}
 
 	for (;;) {
-		if (uart_poll_in(console, &c) == 0) {
+		if (console_key && uart_poll_in(console, &c) == 0) {
 			return "key";
 		}
 		if (board_wake_active()) {

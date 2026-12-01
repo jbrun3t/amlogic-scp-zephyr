@@ -32,8 +32,11 @@
 #define SECURE_SCPI_NODE DT_COMPAT_GET_ANY_STATUS_OKAY(amlogic_scp_secure_scpi)
 #define SCP_EFUSE DEVICE_DT_GET(DT_PHANDLE(SECURE_SCPI_NODE, amlogic_efuse))
 
-/* Wait for a console key, board wake input or virtual RTC alarm. */
-const char *scp_wait_wake(void);
+/*
+ * Wait for a board wake input or the virtual RTC alarm, and with console_key a key on the console:
+ * only once Linux is gone, as its console driver owns the UART through system suspend.
+ */
+const char *scp_wait_wake(bool console_key);
 /* Virtual RTC alarm, in seconds from now, as Linux's rtc-meson-vrtc writes it; 0 for none. */
 uint32_t scp_wake_alarm(void);
 /* Forget the alarm: it survives the watchdog reset. */

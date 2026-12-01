@@ -104,7 +104,7 @@ void scp_sys_suspend(unsigned int cluster, unsigned int cpu)
 
 	printk("scp: suspended (dram self-refresh)\n");
 	clocks_off(bus_clocks, ARRAY_SIZE(bus_clocks));
-	wake = scp_wait_wake();
+	wake = scp_wait_wake(false);
 	if (clocks_on(bus_clocks, ARRAY_SIZE(bus_clocks)) != 0) {
 		printk("scp: resume: clk81 pll failed, reset\n");
 		sys_reboot(SYS_REBOOT_COLD);
