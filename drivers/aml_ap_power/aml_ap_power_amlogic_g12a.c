@@ -155,7 +155,10 @@ static void aml_ap_power_g12a_cpus_off(const struct device *dev)
 	aml_ap_power_g12a_cluster_off(dev, 0);
 }
 
-/* Amlogic's BL30 also clears HHI_SYS_CPU_CLK_CNTL here: not reproduced, as on SM1 and G12B. */
+/*
+ * Amlogic's BL30 also clears HHI_SYS_CPU_CLK_CNTL0 here; that clock is the clock controller's
+ * (AMLOGIC_G12A_CLKID_CPU).
+ */
 static int aml_ap_power_g12a_cluster_off(const struct device *dev, unsigned int cluster)
 {
 	const struct aml_ap_power_g12a_config *cfg = dev->config;
