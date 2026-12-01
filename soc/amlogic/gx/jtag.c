@@ -7,7 +7,7 @@
 #include <errno.h>
 #include <zephyr/sys/util.h>
 
-#include "aml_soc.h"
+#include "aml_jtag.h"
 
 int aml_jtag_set(bool on, unsigned int select)
 {

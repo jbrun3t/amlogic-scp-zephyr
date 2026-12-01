@@ -6,7 +6,7 @@ zephyr_include_directories(.)
 # The image runs from the SCP SRAM: code and data share one RWX segment
 zephyr_link_libraries($<TARGET_PROPERTY:linker,no_warn_rwx_segments>)
 
-zephyr_sources(reset.c soc_info.c)
+zephyr_sources(jtag.c reset.c soc_info.c)
 zephyr_sources_ifdef(CONFIG_SOC_G12A soc_info_g12a.c)
 zephyr_sources_ifdef(CONFIG_SOC_G12B soc_info_g12b.c)
 zephyr_sources_ifdef(CONFIG_SOC_SM1 soc_info_g12a.c)

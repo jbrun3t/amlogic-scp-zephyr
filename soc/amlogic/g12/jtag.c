@@ -14,7 +14,7 @@
 #include <zephyr/sys/util.h>
 
 #include "aml_io.h"
-#include "aml_soc.h"
+#include "aml_jtag.h"
 
 #define AO_RTI_PINMUX_REG0	0xff800014
 #define AO_RTI_PINMUX_REG1	0xff800018

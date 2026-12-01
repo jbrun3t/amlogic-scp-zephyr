@@ -15,7 +15,7 @@
 #include <zephyr/drivers/dmc.h>
 #include <zephyr/toolchain.h>
 
-#include <aml_soc.h>
+#include <aml_jtag.h>
 #include <aml_soc_info.h>
 #include <soc.h>
 
