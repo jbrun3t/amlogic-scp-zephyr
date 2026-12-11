@@ -26,6 +26,8 @@ struct aml_ap_power_gx_config {
 	int (*cpu_wait_idle)(const struct device *dev, unsigned int cpu);
 };
 
+int aml_ap_power_gx_init(const struct device *dev);
+
 /* AP power API operations */
 int aml_ap_power_gx_cpu_on(const struct device *dev, unsigned int cluster, unsigned int cpu);
 int aml_ap_power_gx_cpu_off(const struct device *dev, unsigned int cluster, unsigned int cpu);

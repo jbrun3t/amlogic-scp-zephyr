@@ -37,6 +37,7 @@
 
 #define CFG7_PREQ(n)			BIT(12 + (n))
 #define CFG7_CORE_ON(n)			BIT(16 + (n))	/* set by Amlogic's BL30 once powered */
+#define CFG7_TIMER			BIT(25)		/* set: the cluster's counters run offset */
 #define CFG10_WAKE			0x3cf0
 #define GP_CFG7_CORE_ON(n)		BIT(8 + (n))
 #define CNTL1_SWITCH(n)			(3u << (2 * ((n) + 1)))
@@ -347,6 +348,8 @@ static int aml_ap_power_sm1_cluster_on(const struct device *dev, unsigned int cl
 	k_busy_wait(5);
 	aml_rmw(cfg->pwr + CNTL1, 0, CNTL1_DSU_ON);
 	aml_rmw(cfg->dsu_reset, 0, DSU_RESET_N_ALL);
+	/* cleared at each power-on: nothing shows it survives the cluster being off */
+	aml_rmw(cfg->cpu + CFG7, CFG7_TIMER, 0);
 
 	return dsu_pchan_ack(dev, old);
 }
@@ -383,6 +386,8 @@ static int aml_ap_power_sm1_init(const struct device *dev)
 
 	/* lets the cores' wake requests reach the M3's NVIC; bit meanings unknown */
 	aml_rmw(cfg->cpu + CFG10, 0, CFG10_WAKE);
+	/* the cluster is on at start, without a cluster_on */
+	aml_rmw(cfg->cpu + CFG7, CFG7_TIMER, 0);
 
 	return aml_ap_power_amlogic_wake_init(dev);
 }

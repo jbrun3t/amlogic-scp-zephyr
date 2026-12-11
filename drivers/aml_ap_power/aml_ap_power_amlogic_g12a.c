@@ -47,6 +47,7 @@
 #define PD1_CLUSTER			GENMASK(4, 0)
 #define CLUSTER_RESET_N_ALL		GENMASK(15, 0)
 #define CFG7_CORE_ON(n)			BIT(16U + (n))	/* set by Amlogic's BL30 once powered */
+#define CFG7_TIMER			BIT(25)		/* set: the cluster's counters run offset */
 #define GP_CFG7_WARM(n)			BIT(8U + (n))
 
 /* From the acknowledge to the power-down: the core reaches WFI meanwhile */
@@ -199,6 +200,18 @@ static int aml_ap_power_g12a_cluster_on(const struct device *dev, unsigned int c
 	aml_rmw(cfg->pwr + CNTL0, CNTL0_CLUSTER_ISO, 0);
 	aml_rmw(cfg->pwr + CNTL1, 0, CNTL1_CLUSTER);
 	aml_rmw(cfg->cluster_reset, 0, CLUSTER_RESET_N_ALL);
+	/* cleared at each power-on: nothing shows it survives the cluster being off */
+	aml_rmw(cfg->cpu + CFG7, CFG7_TIMER, 0);
+
+	return 0;
+}
+
+static int aml_ap_power_g12a_init(const struct device *dev)
+{
+	const struct aml_ap_power_g12a_config *cfg = dev->config;
+
+	/* the cluster is on at start, without a cluster_on */
+	aml_rmw(cfg->cpu + CFG7, CFG7_TIMER, 0);
 
 	return 0;
 }
@@ -223,8 +236,8 @@ static DEVICE_API(aml_ap_power,aml_ap_power_g12a_api) = {
 		.warm = DT_INST_REG_ADDR_BY_NAME(inst, warm),                                      \
 		.cluster_reset = DT_INST_REG_ADDR_BY_NAME(inst, cluster_reset),                    \
 	};                                                                                         \
-	DEVICE_DT_INST_DEFINE(inst, NULL, NULL, NULL, &aml_ap_power_g12a_config_##inst,            \
-			      PRE_KERNEL_1, CONFIG_AML_AP_POWER_INIT_PRIORITY,                     \
-			      &aml_ap_power_g12a_api);
+	DEVICE_DT_INST_DEFINE(inst, aml_ap_power_g12a_init, NULL, NULL,                            \
+			      &aml_ap_power_g12a_config_##inst, PRE_KERNEL_1,                      \
+			      CONFIG_AML_AP_POWER_INIT_PRIORITY, &aml_ap_power_g12a_api);
 
 DT_INST_FOREACH_STATUS_OKAY(AML_AP_POWER_G12A_DEFINE)

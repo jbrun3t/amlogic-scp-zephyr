@@ -43,6 +43,7 @@
 #define PD0_CORE(n)			((n) == 0U ? 0U : GENMASK(35U - 4U * (n), 32U - 4U * (n)))
 #define PD1_CORE(n)			((n) == 0U ? GENMASK(3, 0) : 0U)
 #define CFG7_CORE_ON(n)			BIT(16U + (n))	/* set by Amlogic's BL30 once powered */
+#define CFG7_TIMER			BIT(25)		/* set: the cluster's counters run offset */
 #define GP_CFG7_WARM(n)			BIT(8U + (n))
 #define GP_CFG7_STARTED(n)		BIT(n)		/* set by the BootROM as the core starts */
 
@@ -190,4 +191,14 @@ void aml_ap_power_gx_boot_cpu_prepare(const struct device *dev)
 	timer_e_delay_us(100);
 	aml_rmw(cfg->pwr + CNTL0, BIT(0), 0);
 	aml_rmw(cfg->warm, GP_CFG7_WARM(0), 0);
+}
+
+int aml_ap_power_gx_init(const struct device *dev)
+{
+	const struct aml_ap_power_gx_config *cfg = dev->config;
+
+	/* the cluster stays on: this is the one clear */
+	aml_rmw(cfg->cpu + CFG7, CFG7_TIMER, 0);
+
+	return 0;
 }

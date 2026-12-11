@@ -65,8 +65,8 @@ static DEVICE_API(aml_ap_power,aml_ap_power_gxbb_api) = {
 		},                                                                                 \
 		.psci_mailbox = DT_INST_REG_ADDR_BY_NAME(inst, psci_mailbox),                      \
 	};                                                                                         \
-	DEVICE_DT_INST_DEFINE(inst, NULL, NULL, NULL, &aml_ap_power_gxbb_config_##inst,            \
-			      PRE_KERNEL_1, CONFIG_AML_AP_POWER_INIT_PRIORITY,                     \
-			      &aml_ap_power_gxbb_api);
+	DEVICE_DT_INST_DEFINE(inst, aml_ap_power_gx_init, NULL, NULL,                              \
+			      &aml_ap_power_gxbb_config_##inst, PRE_KERNEL_1,                      \
+			      CONFIG_AML_AP_POWER_INIT_PRIORITY, &aml_ap_power_gxbb_api);
 
 DT_INST_FOREACH_STATUS_OKAY(AML_AP_POWER_GXBB_DEFINE)
