@@ -73,8 +73,11 @@ void scp_sys_suspend(unsigned int cluster, unsigned int cpu)
 	bool down[SCP_MAX_CLUSTERS] = { false };
 	unsigned int clusters = aml_ap_power_num_clusters(SCP_AML_AP_POWER);
 	const char *wake;
-	int ret = aml_ap_power_cpu_off(SCP_AML_AP_POWER, cluster, cpu);
+	int ret;
 
+	/* only the system wake sources end the suspend */
+	aml_ap_power_cpus_wake_disarm(SCP_AML_AP_POWER);
+	ret = aml_ap_power_cpu_off(SCP_AML_AP_POWER, cluster, cpu);
 	if (ret) {
 		printk("scp: suspend: cpu%u.%u power down failed: %d, restart\n", cluster, cpu,
 		       ret);

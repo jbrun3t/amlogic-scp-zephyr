@@ -17,6 +17,8 @@ void scp_sys_off(void)
 	uint32_t alarm = scp_wake_alarm();
 	const char *reason;
 
+	/* only the system wake sources end the standby */
+	aml_ap_power_cpus_wake_disarm(SCP_AML_AP_POWER);
 	aml_ap_power_cpus_off(SCP_AML_AP_POWER);
 	if (alarm) {
 		printk("scp: off, wake on a key or in %u s\n", alarm);

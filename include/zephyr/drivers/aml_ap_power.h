@@ -29,6 +29,9 @@ __subsystem struct aml_ap_power_driver_api {
 	int (*cluster_on)(const struct device *dev, unsigned int cluster);
 	/* optional */
 	void (*boot_cpu_prepare)(const struct device *dev);
+	int (*cpu_wake_arm)(const struct device *dev, unsigned int cluster, unsigned int cpu);
+	void (*cpu_wake_disarm)(const struct device *dev, unsigned int cluster, unsigned int cpu);
+	void (*cpus_wake_disarm)(const struct device *dev);
 };
 
 /* Clusters of the SoC. */
@@ -107,6 +110,44 @@ static inline int aml_ap_power_boot_cpu_prepare(const struct device *dev)
 	api->boot_cpu_prepare(dev);
 
 	return 0;
+}
+
+/*
+ * Arm the wake line of a CPU just powered down: its next interrupt masks the line and powers it
+ * on from the system work queue. A CPU powered on otherwise must be disarmed first. 0, -EINVAL,
+ * or -ENOSYS where the controller has no wake lines.
+ */
+static inline int aml_ap_power_cpu_wake_arm(const struct device *dev, unsigned int cluster,
+					    unsigned int cpu)
+{
+	const struct aml_ap_power_driver_api *api = DEVICE_API_GET(aml_ap_power, dev);
+
+	if (api->cpu_wake_arm == NULL) {
+		return -ENOSYS;
+	}
+
+	return api->cpu_wake_arm(dev, cluster, cpu);
+}
+
+/* Mask a CPU's wake line and drop the power-on it may have queued. */
+static inline void aml_ap_power_cpu_wake_disarm(const struct device *dev, unsigned int cluster,
+						unsigned int cpu)
+{
+	const struct aml_ap_power_driver_api *api = DEVICE_API_GET(aml_ap_power, dev);
+
+	if (api->cpu_wake_disarm != NULL) {
+		api->cpu_wake_disarm(dev, cluster, cpu);
+	}
+}
+
+/* Mask every wake line and drop the power-ons they may have queued. */
+static inline void aml_ap_power_cpus_wake_disarm(const struct device *dev)
+{
+	const struct aml_ap_power_driver_api *api = DEVICE_API_GET(aml_ap_power, dev);
+
+	if (api->cpus_wake_disarm != NULL) {
+		api->cpus_wake_disarm(dev);
+	}
 }
 
 #endif /* ZEPHYR_INCLUDE_DRIVERS_AML_AP_POWER_H_ */

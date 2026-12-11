@@ -37,6 +37,7 @@
 #define POWER_OFF		3
 #define SYS_SHUTDOWN		0
 #define SYS_REBOOT		1
+#define STATE_WAKE		BIT(20)
 
 static const struct mbox_dt_spec rx = MBOX_DT_SPEC_GET(SECURE_SCPI_NODE, rx);
 static const struct mbox_dt_spec tx = MBOX_DT_SPEC_GET(SECURE_SCPI_NODE, tx);
@@ -56,9 +57,38 @@ static void reply(uint32_t cmd, size_t size)
 	mbox_send_dt(&tx, &msg);
 }
 
+/*
+ * Power a CPU down until its next interrupt. One that does not go down is restarted, to resume as
+ * from a wake-up.
+ */
+static int cpu_off_wake(unsigned int cluster, unsigned int cpu)
+{
+	static bool no_wake_lines_told;
+	int ret = aml_ap_power_cpu_off(SCP_AML_AP_POWER, cluster, cpu);
+
+	if (ret) {
+		printk("scp: cpu%u.%u power down failed: %d, restart\n", cluster, cpu, ret);
+		return aml_ap_power_cpu_restart(SCP_AML_AP_POWER, cluster, cpu);
+	}
+
+	ret = aml_ap_power_cpu_wake_arm(SCP_AML_AP_POWER, cluster, cpu);
+	if (ret == -ENOSYS) {
+		if (!no_wake_lines_told) {
+			printk("scp: no cpu wake lines: cpus stay off until a power-on request\n");
+			no_wake_lines_told = true;
+		}
+		ret = 0;
+	}
+
+	return ret;
+}
+
 static void css_power_state(uint32_t cmd)
 {
-	/* cpu [3:0], cluster [7:4], cpu state [11:8], cluster state [15:12], CSS state [19:16] */
+	/*
+	 * cpu [3:0], cluster [7:4], cpu state [11:8], cluster state [15:12], CSS state [19:16],
+	 * wake [20]: a CPU going off with the CSS on comes back at its next interrupt
+	 */
 	uint32_t state = req_word(0);
 	unsigned int cpu = state & 0xf;
 	unsigned int cluster = (state >> 4) & 0xf;
@@ -74,6 +104,7 @@ static void css_power_state(uint32_t cmd)
 
 	switch (cpu_state) {
 	case POWER_ON:
+		aml_ap_power_cpu_wake_disarm(SCP_AML_AP_POWER, cluster, cpu);
 		ret = aml_ap_power_cpu_on(SCP_AML_AP_POWER, cluster, cpu);
 		reply(cmd, 0);
 		break;
@@ -83,6 +114,8 @@ static void css_power_state(uint32_t cmd)
 		if (css_state == POWER_OFF) {
 			scp_sys_suspend(cluster, cpu);
 			ret = 0;
+		} else if (state & STATE_WAKE) {
+			ret = cpu_off_wake(cluster, cpu);
 		} else {
 			ret = aml_ap_power_cpu_off(SCP_AML_AP_POWER, cluster, cpu);
 		}

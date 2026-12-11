@@ -4,6 +4,7 @@
 zephyr_syscall_header(${ZEPHYR_AMLOGIC_SCP_MODULE_DIR}/include/zephyr/drivers/aml_ap_power.h)
 
 zephyr_library()
+zephyr_library_sources(aml_ap_power_amlogic_wake.c)
 zephyr_library_sources_ifdef(CONFIG_AML_AP_POWER_AMLOGIC_G12A aml_ap_power_amlogic_g12a.c)
 zephyr_library_sources_ifdef(CONFIG_AML_AP_POWER_AMLOGIC_G12B aml_ap_power_amlogic_g12b.c)
 zephyr_library_sources_ifdef(CONFIG_AML_AP_POWER_AMLOGIC_SM1 aml_ap_power_amlogic_sm1.c)

@@ -12,6 +12,12 @@ properties:
   reg-names:
     required: true
 
+  interrupts:
+    description: |
+      Wake lines, one per CPU in the order of amlogic,cluster-cpus: the NVIC interrupt asserted
+      while the CPU is powered down with an interrupt pending for it. Without them a CPU powered
+      down stays off until a power-on request.
+
   amlogic,cluster-cpus:
     type: array
     required: true
