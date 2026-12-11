@@ -15,6 +15,8 @@
 			reg = <0xff8000e0 0x1c>, <0xff800080 4>, <0xff63c160 4>, <0xff634648 0x54>,
 			      <0xff80025c 4>, <0xff64e044 4>;
 			reg-names = "pwr", "mem_pd2", "reset", "cpu", "warm", "cluster_reset";
+			/* wake lines of the cores, below the mailbox (priority 0) */
+			interrupts = <38 1>, <39 1>, <40 1>, <41 1>;
 			amlogic,cluster-cpus = <4>;
 		};
 

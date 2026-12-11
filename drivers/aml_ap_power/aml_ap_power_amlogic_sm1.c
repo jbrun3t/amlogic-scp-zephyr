@@ -31,17 +31,18 @@
 /* SYS_CPU_* (cpu, from SYS_CPU_CFG0) */
 #define CFG1				0x04
 #define CFG7				0x1c
+#define CFG10				0x28
 #define STATUS2				0x40
 #define STATUS3(n)			(0x44 + 4 * (n))
 
 #define CFG7_PREQ(n)			BIT(12 + (n))
 #define CFG7_CORE_ON(n)			BIT(16 + (n))	/* set by Amlogic's BL30 once powered */
+#define CFG10_WAKE			0x3cf0
 #define GP_CFG7_CORE_ON(n)		BIT(8 + (n))
 #define CNTL1_SWITCH(n)			(3u << (2 * ((n) + 1)))
 #define STATUS_ACCEPT			GENMASK(19, 18)
 #define STATUS_DENY			BIT(19)
 #define STATUS_STATE			GENMASK(17, 0)
-#define STATUS_ON			BIT(8)
 
 /* P-channel power states, CFG1 [8n+5:8n] for core n (A55 TRM encoding) */
 #define CFG1_PSTATE(n)			(0x3fU << (8U * (n)))
@@ -65,7 +66,6 @@
 
 /* Polls bounded as Amlogic's BL30 bounds them (5000 reads), in time for a slower or faster core */
 #define PCHAN_TIMEOUT_US		1000
-#define STATE_TIMEOUT_US		1000
 #define WFI_TIMEOUT_US			100000
 
 struct aml_ap_power_sm1_config {
@@ -139,11 +139,12 @@ static int pchan_request(const struct device *dev, unsigned int cpu, uint32_t ps
 	return ret;
 }
 
-static bool core_on(const struct device *dev, unsigned int cpu)
+/* The power switch as cpu_on and cpu_force_off set it */
+static bool core_switched_on(const struct device *dev, unsigned int cpu)
 {
 	const struct aml_ap_power_sm1_config *cfg = dev->config;
 
-	return sys_read32(cfg->cpu + STATUS3(cpu)) & STATUS_ON;
+	return (sys_read32(cfg->pwr + CNTL1) & CNTL1_SWITCH(cpu)) == 0U;
 }
 
 static bool core_idle(const struct device *dev, unsigned int cpu)
@@ -156,7 +157,7 @@ static bool core_idle(const struct device *dev, unsigned int cpu)
 static bool aml_ap_power_sm1_cpu_powered(const struct device *dev, unsigned int cluster,
 					 unsigned int cpu)
 {
-	return valid(dev, cluster, cpu) && core_on(dev, cpu);
+	return valid(dev, cluster, cpu) && core_switched_on(dev, cpu);
 }
 
 static int aml_ap_power_sm1_cpu_on(const struct device *dev, unsigned int cluster, unsigned int cpu)
@@ -188,9 +189,7 @@ static int aml_ap_power_sm1_cpu_on(const struct device *dev, unsigned int cluste
 
 	ret = pchan_wait(cfg->cpu + STATUS3(cpu), STATUS_ACCEPT, STATUS_DENY, &st);
 	aml_rmw(cfg->cpu + CFG7, CFG7_PREQ(cpu), 0);
-	if (ret == 0 && !WAIT_FOR(core_on(dev, cpu), STATE_TIMEOUT_US, k_busy_wait(1))) {
-		ret = -ETIMEDOUT;
-	}
+	/* no core status awaited: its software may not run until the SCP serves other requests */
 	if (ret) {
 		printk("scp: cpu%u power on failed: %d (status 0x%08x)\n", cpu, ret,
 		       sys_read32(cfg->cpu + STATUS3(cpu)));
@@ -293,7 +292,7 @@ static int aml_ap_power_sm1_cluster_off(const struct device *dev, unsigned int c
 		return -EINVAL;
 	}
 	for (unsigned int cpu = 0; cpu < SM1_CPUS; cpu++) {
-		if (!core_idle(dev, cpu)) {
+		if (core_switched_on(dev, cpu)) {
 			printk("scp: cluster off: cpu%u on (status 0x%08x)\n", cpu,
 			       sys_read32(cfg->cpu + STATUS3(cpu)));
 			return -EBUSY;
@@ -370,12 +369,22 @@ static void aml_ap_power_sm1_cpus_off(const struct device *dev)
 	 * none prepared for power-down: the P-channel refuses OFF and they are forced down.
 	 */
 	for (unsigned int cpu = 0; cpu < SM1_CPUS; cpu++) {
-		if (!core_on(dev, cpu) ||
+		if (!core_switched_on(dev, cpu) ||
 		    (core_idle(dev, cpu) && aml_ap_power_sm1_cpu_off(dev, 0, cpu) == 0)) {
 			continue;
 		}
 		cpu_force_off(dev, cpu);
 	}
+}
+
+static int aml_ap_power_sm1_init(const struct device *dev)
+{
+	const struct aml_ap_power_sm1_config *cfg = dev->config;
+
+	/* lets the cores' wake requests reach the M3's NVIC; bit meanings unknown */
+	aml_rmw(cfg->cpu + CFG10, 0, CFG10_WAKE);
+
+	return aml_ap_power_amlogic_wake_init(dev);
 }
 
 static DEVICE_API(aml_ap_power,aml_ap_power_sm1_api) = {
@@ -386,12 +395,16 @@ static DEVICE_API(aml_ap_power,aml_ap_power_sm1_api) = {
 	.cpus_off = aml_ap_power_sm1_cpus_off,
 	.cluster_off = aml_ap_power_sm1_cluster_off,
 	.cluster_on = aml_ap_power_sm1_cluster_on,
+	.cpu_wake_arm = aml_ap_power_amlogic_cpu_wake_arm,
+	.cpu_wake_disarm = aml_ap_power_amlogic_cpu_wake_disarm,
+	.cpus_wake_disarm = aml_ap_power_amlogic_cpus_wake_disarm,
 };
 
 #define AML_AP_POWER_SM1_DEFINE(inst)                                                              \
 	BUILD_ASSERT(DT_INST_PROP_LEN(inst, amlogic_cluster_cpus) == 1 &&                          \
 		     DT_INST_PROP_BY_IDX(inst, amlogic_cluster_cpus, 0) == SM1_CPUS,               \
 		     "one cluster of four cores");                                                 \
+	AML_AP_POWER_AMLOGIC_WAKE_DEFINE(inst)                                                     \
 	static const struct aml_ap_power_sm1_config aml_ap_power_sm1_config_##inst = {             \
 		.topology = AML_AP_POWER_AMLOGIC_TOPOLOGY(inst),                                   \
 		.pwr = DT_INST_REG_ADDR_BY_NAME(inst, pwr),                                        \
@@ -401,8 +414,9 @@ static DEVICE_API(aml_ap_power,aml_ap_power_sm1_api) = {
 		.warm = DT_INST_REG_ADDR_BY_NAME(inst, warm),                                      \
 		.dsu_reset = DT_INST_REG_ADDR_BY_NAME(inst, cluster_reset),                        \
 	};                                                                                         \
-	DEVICE_DT_INST_DEFINE(inst, NULL, NULL, NULL, &aml_ap_power_sm1_config_##inst,             \
-			      PRE_KERNEL_1, CONFIG_AML_AP_POWER_INIT_PRIORITY,                     \
-			      &aml_ap_power_sm1_api);
+	DEVICE_DT_INST_DEFINE(inst, aml_ap_power_sm1_init, NULL,                                   \
+			      AML_AP_POWER_AMLOGIC_WAKE_DATA(inst),                                \
+			      &aml_ap_power_sm1_config_##inst, PRE_KERNEL_1,                       \
+			      CONFIG_AML_AP_POWER_INIT_PRIORITY, &aml_ap_power_sm1_api);
 
 DT_INST_FOREACH_STATUS_OKAY(AML_AP_POWER_SM1_DEFINE)
