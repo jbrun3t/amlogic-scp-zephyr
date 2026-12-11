@@ -140,8 +140,8 @@ int aml_ap_power_gx_cpu_restart(const struct device *dev, unsigned int cluster, 
 }
 
 /*
- * At PSCI SYSTEM_OFF the cores are parked in WFI without preparing for power-down: their state
- * is lost anyway. CPU0, which BL31 never powers down, goes too.
+ * At PSCI SYSTEM_OFF the cores still on are parked in WFI without preparing for power-down: their
+ * state is lost anyway. On GXBB, where BL31 never powers CPU0 down, CPU0 is always one of them.
  */
 void aml_ap_power_gx_cpus_off(const struct device *dev)
 {

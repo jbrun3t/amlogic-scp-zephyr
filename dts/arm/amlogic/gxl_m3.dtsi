@@ -98,6 +98,8 @@
 			compatible = "amlogic,gxl-ap-power";
 			reg = <0xc81000e0 0x1c>, <0xc883c160 4>, <0xc8834648 0x3c>, <0xc810025c 4>;
 			reg-names = "pwr", "reset", "cpu", "warm";
+			/* wake lines of the cores, below the mailbox (priority 0) */
+			interrupts = <54 1>, <55 1>, <56 1>, <57 1>;
 			amlogic,cluster-cpus = <4>;
 		};
 

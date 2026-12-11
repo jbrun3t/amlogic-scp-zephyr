@@ -3,8 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  *
  * Wake lines: the NVIC interrupt of a CPU asserts while the CPU is powered down with an interrupt
- * pending for it in the GIC; on G12B it also asserts while the CPU runs, so a line is enabled only
- * while its CPU is down and armed. Its first firing masks it and queues the CPU's power-on on the
+ * pending for it in the GIC; it also asserts while the CPU runs, so a line is enabled only while
+ * its CPU is down and armed. Its first firing masks it and queues the CPU's power-on on the
  * system work queue, where the power requests of BL31 also run, one at a time.
  */
 #include <errno.h>
