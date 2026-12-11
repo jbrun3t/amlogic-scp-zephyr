@@ -7,9 +7,11 @@
  * (AO_RTI_PWR_SYS_CPU(B)_CNTL1), an isolation per core and for the cluster (CNTL0), memory
  * power-down bits (MEM_PD0/1), a reset per core (HHI_SYS_CPU(B)_RESET_CNTL) and one for the
  * cluster logic, and status bits: core n in WFI (SYS_CPU(B)_STATUS0 bit 17 + n, the L2 at bit 25)
- * and core n powered (STATUS4 bit n). The sequences are those of Amlogic's G12B BL30, with the
- * longer of its two clusters' delays, except before the warm boot flag (AO_SEC_GP_CFG7): the
- * cluster 0 cores start through the BootROM, which reads it as soon as the core leaves reset.
+ * and core n running (STATUS4 bit n: set by a core up and running its software, clear while it is
+ * powered down, and while it is powered but not yet that far: whether a core has power is read
+ * from its switch instead). The sequences are those of Amlogic's G12B BL30, with the longer of
+ * its two clusters' delays, except before the warm boot flag (AO_SEC_GP_CFG7): the cluster 0
+ * cores start through the BootROM, which reads it as soon as the core leaves reset.
  */
 #define DT_DRV_COMPAT amlogic_g12b_ap_power
 
@@ -30,13 +32,14 @@
 #define CNTL1			0x04
 /* SYS_CPU(B)_* (cpu0, cpu1, from SYS_CPU(B)_CFG0) */
 #define CFG7			0x1c
+#define CFG10			0x28
 #define STATUS0			0x38
-#define STATUS4			0x48
 
 #define CNTL1_SWITCH(n)		(3U << (2U * ((n) + 1U)))
 #define CNTL1_ACK(n)		BIT(16U + (n))
 #define CNTL0_CLUSTER_ISO	BIT(4)
 #define CFG7_CORE_ON(n)		BIT(16U + (n))	/* set by Amlogic's BL30 once powered */
+#define CFG10_WAKE		0x3cf0
 #define STATUS0_WFI(n)		BIT(17U + (n))
 #define STATUS0_L2_WFI		BIT(25)
 /* Memory power-down: core 0 in PD1[3:0], core n > 0 in PD0[35-4n:32-4n]; the L2 in PD0, PD1 */
@@ -47,7 +50,6 @@
 #define PD1_L2			BIT(4)
 
 #define SWITCH_TIMEOUT_US	1000
-#define STATE_TIMEOUT_US	1000
 #define WFI_TIMEOUT_US		100000
 
 /* What differs between the clusters beyond their register blocks */
@@ -94,11 +96,12 @@ static bool cluster_powered(const struct device *dev, unsigned int cl)
 	       (sys_read32(cfg->pwr[cl] + CNTL0) & CNTL0_CLUSTER_ISO) == 0U;
 }
 
-static bool core_powered(const struct device *dev, unsigned int cl, unsigned int cpu)
+/* The power switch as cpu_on and core_force_off set it */
+static bool core_switched_on(const struct device *dev, unsigned int cl, unsigned int cpu)
 {
 	const struct aml_ap_power_g12b_config *cfg = dev->config;
 
-	return (sys_read32(cfg->cpu[cl] + STATUS4) & BIT(cpu)) != 0U;
+	return (sys_read32(cfg->pwr[cl] + CNTL1) & CNTL1_SWITCH(cpu)) == 0U;
 }
 
 static bool core_wfi(const struct device *dev, unsigned int cl, unsigned int cpu)
@@ -111,7 +114,7 @@ static bool core_wfi(const struct device *dev, unsigned int cl, unsigned int cpu
 static bool aml_ap_power_g12b_cpu_powered(const struct device *dev, unsigned int cluster,
 					  unsigned int cpu)
 {
-	return valid(dev, cluster, cpu) && core_powered(dev, cluster, cpu);
+	return valid(dev, cluster, cpu) && core_switched_on(dev, cluster, cpu);
 }
 
 static int aml_ap_power_g12b_cluster_on(const struct device *dev, unsigned int cluster);
@@ -157,12 +160,7 @@ static int aml_ap_power_g12b_cpu_on(const struct device *dev, unsigned int clust
 	aml_rmw(cfg->cpu[cluster] + CFG7, 0, CFG7_CORE_ON(cpu));
 	k_busy_wait(c->warm_flag_delay_us);
 	aml_rmw(cfg->warm, 0, BIT(c->gp_cfg7_shift + cpu));
-
-	if (!WAIT_FOR(core_powered(dev, cluster, cpu), STATE_TIMEOUT_US, k_busy_wait(1))) {
-		printk("scp: cluster%u cpu%u power on failed (status4 0x%08x)\n", cluster, cpu,
-		       sys_read32(cfg->cpu[cluster] + STATUS4));
-		return -ETIMEDOUT;
-	}
+	/* no core status awaited: its software may not run until the SCP serves other requests */
 
 	return 0;
 }
@@ -223,7 +221,7 @@ static void aml_ap_power_g12b_cpus_off(const struct device *dev)
 {
 	for (unsigned int cl = 0; cl < CLUSTERS; cl++) {
 		for (unsigned int cpu = 0; cpu < aml_ap_power_cluster_cpus(dev, cl); cpu++) {
-			if (core_powered(dev, cl, cpu)) {
+			if (core_switched_on(dev, cl, cpu)) {
 				core_force_off(dev, cl, cpu);
 			}
 		}
@@ -239,11 +237,11 @@ static int aml_ap_power_g12b_cluster_off(const struct device *dev, unsigned int 
 		return -EINVAL;
 	}
 	c = &clusters[cluster];
-	if ((sys_read32(cfg->cpu[cluster] + STATUS4) &
-	     GENMASK(aml_ap_power_cluster_cpus(dev, cluster) - 1U, 0)) != 0U) {
-		printk("scp: cluster%u off: a cpu is on (status4 0x%08x)\n", cluster,
-		       sys_read32(cfg->cpu[cluster] + STATUS4));
-		return -EBUSY;
+	for (unsigned int cpu = 0; cpu < aml_ap_power_cluster_cpus(dev, cluster); cpu++) {
+		if (core_switched_on(dev, cluster, cpu)) {
+			printk("scp: cluster%u off: cpu%u is on\n", cluster, cpu);
+			return -EBUSY;
+		}
 	}
 	if (!WAIT_FOR((sys_read32(cfg->cpu[cluster] + STATUS0) & STATUS0_L2_WFI) != 0U,
 		      WFI_TIMEOUT_US, k_busy_wait(5))) {
@@ -290,6 +288,18 @@ static int aml_ap_power_g12b_cluster_on(const struct device *dev, unsigned int c
 	return 0;
 }
 
+static int aml_ap_power_g12b_init(const struct device *dev)
+{
+	const struct aml_ap_power_g12b_config *cfg = dev->config;
+
+	for (unsigned int cl = 0; cl < CLUSTERS; cl++) {
+		/* lets the cores' wake requests reach the M3's NVIC; bit meanings unknown */
+		aml_rmw(cfg->cpu[cl] + CFG10, 0, CFG10_WAKE);
+	}
+
+	return aml_ap_power_amlogic_wake_init(dev);
+}
+
 static DEVICE_API(aml_ap_power,aml_ap_power_g12b_api) = {
 	.cpu_on = aml_ap_power_g12b_cpu_on,
 	.cpu_off = aml_ap_power_g12b_cpu_off,
@@ -298,10 +308,14 @@ static DEVICE_API(aml_ap_power,aml_ap_power_g12b_api) = {
 	.cpus_off = aml_ap_power_g12b_cpus_off,
 	.cluster_off = aml_ap_power_g12b_cluster_off,
 	.cluster_on = aml_ap_power_g12b_cluster_on,
+	.cpu_wake_arm = aml_ap_power_amlogic_cpu_wake_arm,
+	.cpu_wake_disarm = aml_ap_power_amlogic_cpu_wake_disarm,
+	.cpus_wake_disarm = aml_ap_power_amlogic_cpus_wake_disarm,
 };
 
 #define AML_AP_POWER_G12B_DEFINE(inst)                                                             \
 	BUILD_ASSERT(DT_INST_PROP_LEN(inst, amlogic_cluster_cpus) == CLUSTERS, "two clusters");    \
+	AML_AP_POWER_AMLOGIC_WAKE_DEFINE(inst)                                                     \
 	static const struct aml_ap_power_g12b_config aml_ap_power_g12b_config_##inst = {           \
 		.topology = AML_AP_POWER_AMLOGIC_TOPOLOGY(inst),                                   \
 		.pwr = { DT_INST_REG_ADDR_BY_NAME(inst, pwr0),                                     \
@@ -313,8 +327,9 @@ static DEVICE_API(aml_ap_power,aml_ap_power_g12b_api) = {
 		.warm = DT_INST_REG_ADDR_BY_NAME(inst, warm),                                      \
 		.cluster_reset = DT_INST_REG_ADDR_BY_NAME(inst, cluster_reset),                    \
 	};                                                                                         \
-	DEVICE_DT_INST_DEFINE(inst, NULL, NULL, NULL, &aml_ap_power_g12b_config_##inst,            \
-			      PRE_KERNEL_1, CONFIG_AML_AP_POWER_INIT_PRIORITY,                     \
-			      &aml_ap_power_g12b_api);
+	DEVICE_DT_INST_DEFINE(inst, aml_ap_power_g12b_init, NULL,                                  \
+			      AML_AP_POWER_AMLOGIC_WAKE_DATA(inst),                                \
+			      &aml_ap_power_g12b_config_##inst, PRE_KERNEL_1,                      \
+			      CONFIG_AML_AP_POWER_INIT_PRIORITY, &aml_ap_power_g12b_api);
 
 DT_INST_FOREACH_STATUS_OKAY(AML_AP_POWER_G12B_DEFINE)

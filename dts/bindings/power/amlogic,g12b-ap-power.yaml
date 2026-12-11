@@ -7,7 +7,7 @@ description: |
   - "pwr<n>": AO_RTI_PWR_SYS_CPU(B)_CNTL0 to AO_RTI_PWR_SYS_CPU(B)_MEM_PD1 (switches and their
     acknowledges, isolations, memory power-down);
   - "reset<n>": HHI_SYS_CPU(B)_RESET_CNTL;
-  - "cpu<n>": SYS_CPU(B)_CFG0 to SYS_CPU(B)_STATUS4 (WFI and power status);
+  - "cpu<n>": SYS_CPU(B)_CFG0 to SYS_CPU(B)_STATUS4 (WFI and running status);
   - "warm": AO_SEC_GP_CFG7, the warm boot flags the BootROM reads;
   - "cluster_reset": the cluster resets, [15:0] cluster 0, [31:16] cluster 1.
 

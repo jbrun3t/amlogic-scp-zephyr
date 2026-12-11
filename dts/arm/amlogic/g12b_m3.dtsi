@@ -23,6 +23,8 @@
 			      <0xff80025c 4>, <0xff64e044 4>;
 			reg-names = "pwr0", "reset0", "cpu0", "pwr1", "reset1", "cpu1", "warm",
 				    "cluster_reset";
+			/* wake lines of the A53 then A73 cores, below the mailbox (priority 0) */
+			interrupts = <38 1>, <39 1>, <102 1>, <103 1>, <104 1>, <105 1>;
 			amlogic,cluster-cpus = <2 4>;
 		};
 
