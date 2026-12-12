@@ -10,8 +10,10 @@
  * and core n running (STATUS4 bit n: set by a core up and running its software, clear while it is
  * powered down, and while it is powered but not yet that far: whether a core has power is read
  * from its switch instead). The sequences are those of Amlogic's G12B BL30, with the longer of
- * its two clusters' delays, except before the warm boot flag (AO_SEC_GP_CFG7): the cluster 0
- * cores start through the BootROM, which reads it as soon as the core leaves reset.
+ * its two clusters' delays, except the power-on of a core: it waits for the acknowledge of its
+ * switch, 5 us after the memories and the isolation, and sets the warm boot flag (AO_SEC_GP_CFG7)
+ * as the core leaves reset. The cluster 0 cores start through the BootROM, which reads the flag
+ * then; the cluster 1 cores start at their reset vector, and nothing is known to read theirs.
  */
 #define DT_DRV_COMPAT amlogic_g12b_ap_power
 
@@ -36,7 +38,7 @@
 #define STATUS0			0x38
 
 #define CNTL1_SWITCH(n)		(3U << (2U * ((n) + 1U)))
-#define CNTL1_ACK(n)		BIT(16U + (n))
+#define CNTL1_ACK(n)		BIT(16U + (n))	/* power acknowledge, 1: powered down */
 #define CNTL0_CLUSTER_ISO	BIT(4)
 #define CFG7_CORE_ON(n)		BIT(16U + (n))	/* set by Amlogic's BL30 once powered */
 #define CFG7_TIMER		BIT(25)		/* set: the cluster's counters run offset */
@@ -57,17 +59,14 @@
 static const struct cluster {
 	uint8_t mem_pd0, mem_pd1;
 	uint32_t gp_cfg7_shift, reset_n_mask;
-	uint32_t warm_flag_delay_us;
 } clusters[CLUSTERS] = {
 	{
 		.mem_pd0 = 0x14, .mem_pd1 = 0x18,
 		.gp_cfg7_shift = 8, .reset_n_mask = GENMASK(15, 0),
-		.warm_flag_delay_us = 0,
 	},
 	{
 		.mem_pd0 = 0x08, .mem_pd1 = 0x0c,
 		.gp_cfg7_shift = 12, .reset_n_mask = GENMASK(31, 16),
-		.warm_flag_delay_us = 200,
 	},
 };
 
@@ -126,7 +125,6 @@ static int aml_ap_power_g12b_cpu_on(const struct device *dev, unsigned int clust
 	const struct aml_ap_power_g12b_config *cfg = dev->config;
 	const struct cluster *c;
 	mm_reg_t pwr;
-	uint32_t ack;
 	int ret;
 
 	if (!valid(dev, cluster, cpu)) {
@@ -142,24 +140,20 @@ static int aml_ap_power_g12b_cpu_on(const struct device *dev, unsigned int clust
 		}
 	}
 
-	ack = sys_read32(pwr + CNTL1) & CNTL1_ACK(cpu);
 	aml_rmw(cfg->reset[cluster], 0, BIT(cpu));
 	aml_rmw(pwr + CNTL1, CNTL1_SWITCH(cpu), 0);
-	if (!WAIT_FOR((sys_read32(pwr + CNTL1) & CNTL1_ACK(cpu)) != ack, SWITCH_TIMEOUT_US,
-		      k_busy_wait(1))) {
+	if (!WAIT_FOR((sys_read32(pwr + CNTL1) & CNTL1_ACK(cpu)) == 0U, SWITCH_TIMEOUT_US, NULL)) {
 		printk("scp: cluster%u cpu%u: no power switch acknowledge (cntl1 0x%08x)\n",
 		       cluster, cpu, sys_read32(pwr + CNTL1));
 		return -ETIMEDOUT;
 	}
-	k_busy_wait(50);
 	aml_rmw(pwr + c->mem_pd0, PD0_CORE(cpu), 0);
 	aml_rmw(pwr + c->mem_pd1, PD1_CORE(cpu), 0);
-	k_busy_wait(100);
+	k_busy_wait(5);
 	aml_rmw(pwr + CNTL0, BIT(cpu), 0);
-	k_busy_wait(10);
+	k_busy_wait(5);
 	aml_rmw(cfg->reset[cluster], BIT(cpu), 0);
 	aml_rmw(cfg->cpu[cluster] + CFG7, 0, CFG7_CORE_ON(cpu));
-	k_busy_wait(c->warm_flag_delay_us);
 	aml_rmw(cfg->warm, 0, BIT(c->gp_cfg7_shift + cpu));
 	/* no core status awaited: its software may not run until the SCP serves other requests */
 
@@ -181,6 +175,12 @@ static void core_force_off(const struct device *dev, unsigned int cluster, unsig
 	aml_rmw(pwr + c->mem_pd1, 0, PD1_CORE(cpu));
 	k_busy_wait(50);
 	aml_rmw(pwr + CNTL1, 0, CNTL1_SWITCH(cpu));
+	/*
+	 * The caller arms the wake line of the core next. Armed within microseconds of the cut,
+	 * a Cortex-A73 core ends up powered, out of reset and not executing after some tens of
+	 * power cycles (VIM3). The cause is not known: the acknowledge of the switch is no
+	 * substitute, nor is holding the next power-on until the core has been off this long.
+	 */
 	k_busy_wait(100);
 	aml_rmw(cfg->warm, BIT(c->gp_cfg7_shift + cpu), 0);
 }
