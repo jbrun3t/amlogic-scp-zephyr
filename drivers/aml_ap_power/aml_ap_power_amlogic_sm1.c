@@ -41,6 +41,7 @@
 #define CFG10_WAKE			0x3cf0
 #define GP_CFG7_CORE_ON(n)		BIT(8 + (n))
 #define CNTL1_SWITCH(n)			(3u << (2 * ((n) + 1)))
+#define CNTL1_ACK(n)			BIT(16 + (n))	/* power acknowledge, 1: powered down */
 #define STATUS_ACCEPT			GENMASK(19, 18)
 #define STATUS_DENY			BIT(19)
 #define STATUS_STATE			GENMASK(17, 0)
@@ -65,8 +66,12 @@
 #define DSU_PSTATE_OFF			0x00
 #define DSU_PSTATE_ON			0x48	/* ON with the L3 fully powered */
 
-/* Polls bounded as Amlogic's BL30 bounds them (5000 reads), in time for a slower or faster core */
+/*
+ * P-channel and WFI polls bounded as Amlogic's BL30 bounds them (5000 reads), in time for a slower
+ * or faster core; the power acknowledge poll by 20 times the 50 us BL30 waits after a switch.
+ */
 #define PCHAN_TIMEOUT_US		1000
+#define ACK_TIMEOUT_US			1000
 #define WFI_TIMEOUT_US			100000
 
 struct aml_ap_power_sm1_config {
@@ -108,7 +113,7 @@ static bool pchan_accepted(mm_reg_t addr, uint32_t mask, uint32_t *status)
 /* Wait for the answer to a P-channel request: 0 accepted, -EBUSY denied or -ETIMEDOUT */
 static int pchan_wait(mm_reg_t addr, uint32_t accept, uint32_t deny, uint32_t *status)
 {
-	if (!WAIT_FOR(pchan_accepted(addr, accept, status), PCHAN_TIMEOUT_US, k_busy_wait(1))) {
+	if (!WAIT_FOR(pchan_accepted(addr, accept, status), PCHAN_TIMEOUT_US, NULL)) {
 		return -ETIMEDOUT;
 	}
 
@@ -148,6 +153,22 @@ static bool core_switched_on(const struct device *dev, unsigned int cpu)
 	return (sys_read32(cfg->pwr + CNTL1) & CNTL1_SWITCH(cpu)) == 0U;
 }
 
+/* Wait for the power acknowledge of a core to follow its switch: false, reported, on time-out */
+static bool switch_ack_wait(const struct device *dev, unsigned int cpu, bool on)
+{
+	const struct aml_ap_power_sm1_config *cfg = dev->config;
+	uint32_t ack = on ? 0U : CNTL1_ACK(cpu);
+
+	if (!WAIT_FOR((sys_read32(cfg->pwr + CNTL1) & CNTL1_ACK(cpu)) == ack, ACK_TIMEOUT_US,
+		      NULL)) {
+		printk("scp: cpu%u power %s not acknowledged (cntl1 0x%08x)\n", cpu,
+		       on ? "on" : "off", sys_read32(cfg->pwr + CNTL1));
+		return false;
+	}
+
+	return true;
+}
+
 static bool core_idle(const struct device *dev, unsigned int cpu)
 {
 	const struct aml_ap_power_sm1_config *cfg = dev->config;
@@ -166,6 +187,7 @@ static int aml_ap_power_sm1_cpu_on(const struct device *dev, unsigned int cluste
 	const struct aml_ap_power_sm1_config *cfg = dev->config;
 	unsigned int shift = cpu * 8;
 	uint32_t st = 0;
+	bool acked;
 	int ret;
 
 	if (!valid(dev, cluster, cpu)) {
@@ -179,10 +201,10 @@ static int aml_ap_power_sm1_cpu_on(const struct device *dev, unsigned int cluste
 	aml_rmw(cfg->cpu + CFG1, CFG1_PSTATE(cpu), PSTATE_ON << shift);
 	aml_rmw(cfg->cpu + CFG7, 0, CFG7_PREQ(cpu));
 	aml_rmw(cfg->pwr + CNTL1, CNTL1_SWITCH(cpu), 0);
-	k_busy_wait(50);
+	acked = switch_ack_wait(dev, cpu, true);
 	aml_rmw(cfg->pwr + MEM_PD0, mem_pd[cpu].pd0, 0);
 	aml_rmw(cfg->pwr + MEM_PD1, mem_pd[cpu].pd1, 0);
-	k_busy_wait(200);
+	k_busy_wait(5);
 	aml_rmw(cfg->pwr + CNTL0, BIT(cpu), 0);
 	k_busy_wait(5);
 	aml_rmw(cfg->reset, BIT(cpu), 0);
@@ -196,7 +218,7 @@ static int aml_ap_power_sm1_cpu_on(const struct device *dev, unsigned int cluste
 		       sys_read32(cfg->cpu + STATUS3(cpu)));
 	}
 
-	return ret;
+	return acked ? ret : -ETIMEDOUT;
 }
 
 /*
@@ -215,7 +237,7 @@ static void cpu_force_off(const struct device *dev, unsigned int cpu)
 	aml_rmw(cfg->pwr + MEM_PD1, 0, mem_pd[cpu].pd1);
 	k_busy_wait(5);
 	aml_rmw(cfg->pwr + CNTL1, 0, CNTL1_SWITCH(cpu));
-	k_busy_wait(10);
+	(void)switch_ack_wait(dev, cpu, false);
 	aml_rmw(cfg->warm, GP_CFG7_CORE_ON(cpu), 0);
 }
 
