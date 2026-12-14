@@ -1,0 +1,6 @@
+board:
+  name: khadas_vim
+  full_name: Khadas VIM
+  vendor: khadas
+  socs:
+    - name: gxl

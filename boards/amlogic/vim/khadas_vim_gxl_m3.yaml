@@ -1,0 +1,12 @@
+identifier: khadas_vim/gxl/m3
+name: Khadas VIM (SCP)
+type: mcu
+arch: arm
+ram: 56
+toolchain:
+  - zephyr
+  - gnuarmemb
+  - cross-compile
+supported:
+  - uart
+vendor: khadas

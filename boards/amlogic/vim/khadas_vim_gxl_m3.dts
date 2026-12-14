@@ -1,0 +1,53 @@
+/*
+ * Copyright (c) 2026 BayLibre SAS
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/dts-v1/;
+
+#include <amlogic/gxl_m3.dtsi>
+#include <zephyr/dt-bindings/pwm/pwm.h>
+
+/ {
+	model = "Khadas VIM system control processor";
+	compatible = "khadas,vim", "amlogic,gxl";
+
+	chosen {
+		zephyr,sram = &sram0;
+		zephyr,console = &uart_ao;
+	};
+
+	/*
+	 * VCCK, the A53 supply: PWM_D on GPIODV_28, which the SPL muxes, over 28 crystal cycles:
+	 * 1140 mV with the output low, 10 mV less per cycle high. The ramp is the pace of
+	 * Amlogic's GXL BL30 (30 mV per 100 us).
+	 */
+	vcck: regulator-vcck {
+		compatible = "pwm-regulator";
+		regulator-name = "vcck";
+		pwms = <&pwm_cd 1 PWM_NSEC(1167) PWM_POLARITY_NORMAL>;
+		pwm-dutycycle-range = <100 0>;
+		regulator-min-microvolt = <860000>;
+		regulator-max-microvolt = <1140000>;
+		regulator-init-microvolt = <1140000>;
+		regulator-ramp-delay = <300>;
+	};
+};
+
+/* shared with the AP console */
+&uart_ao {
+	status = "okay";
+	current-speed = <115200>;
+};
+
+&mbox {
+	status = "okay";
+};
+
+&gpio_ao {
+	status = "okay";
+};
+
+&pwm_cd {
+	status = "okay";
+};
