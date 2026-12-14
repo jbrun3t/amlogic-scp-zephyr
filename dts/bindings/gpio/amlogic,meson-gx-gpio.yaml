@@ -1,0 +1,36 @@
+# Copyright (c) 2026 BayLibre SAS
+# SPDX-License-Identifier: Apache-2.0
+
+description: |
+  Amlogic GX GPIO bank. Each pin has a bit in the output-disable (en_n) and input (in) registers,
+  starting at amlogic,bit-offset, and in the output (out) register, starting at
+  amlogic,out-bit-offset. The driver sets neither the pin mux nor the pulls.
+
+compatible: "amlogic,meson-gx-gpio"
+
+include: [gpio-controller.yaml, base.yaml]
+
+properties:
+  reg:
+    required: true
+
+  reg-names:
+    required: true
+    description: Must hold "en_n", "out" and "in".
+
+  amlogic,bit-offset:
+    type: int
+    default: 0
+    description: Bit of the bank's first pin in the en_n and in registers.
+
+  amlogic,out-bit-offset:
+    type: int
+    default: 0
+    description: Bit of the bank's first pin in the out register.
+
+  "#gpio-cells":
+    const: 2
+
+gpio-cells:
+  - pin
+  - flags

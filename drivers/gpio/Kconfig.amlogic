@@ -8,3 +8,11 @@ config GPIO_AMLOGIC
 	depends on GPIO
 	help
 	  Driver for the GPIO banks of Amlogic Meson SoCs.
+
+config GPIO_AMLOGIC_GX
+	bool "Amlogic GX GPIO driver"
+	default y
+	depends on DT_HAS_AMLOGIC_MESON_GX_GPIO_ENABLED
+	depends on GPIO
+	help
+	  Driver for the GPIO banks of Amlogic GX SoCs.

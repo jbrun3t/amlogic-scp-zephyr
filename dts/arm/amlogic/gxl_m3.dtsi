@@ -77,6 +77,18 @@
 			};
 		};
 
+		/* GPIOAO_0 to GPIOAO_9: EN_N in bits 9:0, output in bits 25:16 of one register */
+		gpio_ao: gpio@c8100024 {
+			compatible = "amlogic,meson-gx-gpio";
+			reg = <0xc8100024 4>, <0xc8100024 4>, <0xc8100028 4>;
+			reg-names = "en_n", "out", "in";
+			amlogic,out-bit-offset = <16>;
+			gpio-controller;
+			#gpio-cells = <2>;
+			ngpios = <10>;
+			status = "disabled";
+		};
+
 		uart_ao: serial@c81004c0 {
 			compatible = "amlogic,meson-gx-uart";
 			reg = <0xc81004c0 0x18>;
