@@ -11,7 +11,7 @@ power-off standby also from a serial console key.
 
 Boards:
 
-- Libre Computer AML-S905X-CC (GXL): ``aml_s905x_cc/gxl/m3``
+- Libre Computer AML-S905X-CC and AML-S905X-CC-V2 (GXL): ``aml_s905x_cc/gxl/m3``
 - Libre Computer AML-S805X-AC (GXL): ``aml_s805x_ac/gxl/m3``
 - Khadas VIM (GXL): ``khadas_vim/gxl/m3``
 - Libre Computer AML-S905D3-CC (SM1): ``aml_s905d3_cc/sm1/m3``

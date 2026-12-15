@@ -5,7 +5,7 @@ Amlogic based boards:
 
 | Board | SoC | Zephyr board |
 |---|---|---|
-| Libre Computer AML-S905X-CC | GXL (S905X) | `aml_s905x_cc/gxl/m3` |
+| Libre Computer AML-S905X-CC, AML-S905X-CC-V2 | GXL (S905X) | `aml_s905x_cc/gxl/m3` |
 | Libre Computer AML-S805X-AC | GXL (S805X) | `aml_s805x_ac/gxl/m3` |
 | Khadas VIM | GXL (S905X) | `khadas_vim/gxl/m3` |
 | Libre Computer AML-S905D3-CC | SM1 (S905D3) | `aml_s905d3_cc/sm1/m3` |
