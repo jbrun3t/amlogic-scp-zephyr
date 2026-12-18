@@ -7,6 +7,7 @@
  * its CPU is down and armed. Its first firing masks it and queues the CPU's power-on on the
  * system work queue, where the power requests of BL31 also run, one at a time.
  */
+#include <cmsis_core.h>
 #include <errno.h>
 #include <zephyr/device.h>
 #include <zephyr/irq.h>
@@ -86,7 +87,7 @@ int aml_ap_power_amlogic_cpu_wake_arm(const struct device *dev, unsigned int clu
 	}
 
 	/* drop what the line latched before; a wake-up pending now pends it again at once */
-	k_irq_clear_pending(line->irq);
+	NVIC_ClearPendingIRQ((IRQn_Type)line->irq);
 	irq_enable(line->irq);
 
 	return 0;
